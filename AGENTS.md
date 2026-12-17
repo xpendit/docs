@@ -53,7 +53,7 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 
 ## Content boundaries
 
-- This repository is public: no API keys, customer data, internal hosts or unreleased features. The MCP page only says it is coming: no address, tools or dates until it is live.
+- This repository is public: no API keys, customer data, internal hosts or unreleased features. The MCP page only says it is coming: no address, tools or dates until it is live. Do not name a page `mcp` or `mcp/index`: Mintlify reserves `/mcp` and it answers 500.
 - Every claim comes from xcore's code or from the Svix docs. If the code does not confirm it, leave it out.
 - Payload examples in `webhooks/eventos.mdx` have the same fields as the models in xcore's `webhooks/domain/events/payloads/`.
 - Sample data: company "Comercial Andes", `example.com` emails, `en_sk_...` as the API key.

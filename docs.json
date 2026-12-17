@@ -32,7 +32,7 @@
             "tab": "Referencia de API",
             "openapi": { "source": "api/openapi.json", "directory": "referencia", "slug": "operationId", "overlays": ["api/overlay-es.json"] }
           },
-          { "tab": "MCP", "pages": ["mcp/index"] },
+          { "tab": "MCP", "pages": ["mcp-de-xpendit"] },
           { "tab": "Novedades", "pages": ["novedades"] }
         ]
       }
