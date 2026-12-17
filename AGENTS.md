@@ -10,11 +10,11 @@
 
 | Folder | Content |
 | --- | --- |
-| `index.mdx`, `empezar/` | First call, authentication, concepts and states, testing and go-live |
-| `reglas/` | Rules shared by every endpoint: pagination, errors, retries, versions |
-| `guias/` | One page per use case |
+| `index.mdx`, `get-started/` | First call, authentication, concepts and states, testing and go-live |
+| `api-basics/` | Rules shared by every endpoint: pagination, errors, retries, versions |
+| `guides/` | One page per use case |
 | `webhooks/` | Receive, verify, events |
-| `novedades.mdx` | Changelog |
+| `changelog.mdx` | Changelog |
 | `api/` | OpenAPI spec and its Spanish overlay |
 
 A guide has: what works at the end, requirements, diagram, steps with curl and Python, errors, what the API cannot do, endpoints used.
@@ -22,7 +22,7 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 ## Language
 
 - Pages are in Spanish (neutral, "tú"). API field names, states and endpoints stay in English.
-- Code, comments and file names of tooling are in English. Page file names follow their Spanish URL.
+- Code, comments and file names of tooling are in English. Page file names and URLs are in English too, even though the content is in Spanish.
 
 ## Terminology
 
@@ -37,8 +37,8 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 - Spanish titles, descriptions and group names live in `api/overlay-es.json`. The sync fails if an endpoint has no title or description.
 - The sync warns when an English description changed: review the Spanish one.
 - Endpoints that are not for general use are dropped by `HIDDEN_TAG` in `scripts/sync-openapi.py`, so they are not in `api/openapi.json` either.
-- Every spec change that an integrator can notice adds an entry to `novedades.mdx`, dated with the release. Give it a short title in `description`, a `D mmm AAAA` label, a "Nuevo" or "Cambió" badge per block, and `rss` with the release date (the feed uses the commit date otherwise).
-- URLs are `/referencia/<tag>/<operationId>`, with dashes. If a tag or `operationId` is renamed, add the old URL to `redirects` in `docs.json`.
+- Every spec change that an integrator can notice adds an entry to `changelog.mdx`, dated with the release. Give it a short title in `description`, a `D mmm AAAA` label, a "Nuevo" or "Cambió" badge per block, and `rss` with the release date (the feed uses the commit date otherwise).
+- URLs are `/reference/<tag>/<operationId>`, with dashes. If a tag or `operationId` is renamed, add the old URL to `redirects` in `docs.json`.
 - The `/reference/...` redirects keep the links of the previous site working. Do not delete them.
 
 ## Brand
@@ -55,5 +55,5 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 
 - This repository is public: no API keys, customer data, internal hosts or unreleased features. The MCP page only says it is coming: no address, tools or dates until it is live. Do not name a page `mcp` or `mcp/index`: Mintlify reserves `/mcp` and it answers 500.
 - Every claim comes from xcore's code or from the Svix docs. If the code does not confirm it, leave it out.
-- Payload examples in `webhooks/eventos.mdx` have the same fields as the models in xcore's `webhooks/domain/events/payloads/`.
+- Payload examples in `webhooks/events.mdx` have the same fields as the models in xcore's `webhooks/domain/events/payloads/`.
 - Sample data: company "Comercial Andes", `example.com` emails, `en_sk_...` as the API key.

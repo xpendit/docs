@@ -10,7 +10,7 @@ Un viático es un monto por día, según una tarifa. No tiene comprobantes como 
 
 ## Antes de empezar
 
-- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/empezar/inicio-rapido).
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
 ```
 
 <Warning>
-  Un viático contabilizado o pagado no vuelve atrás por API. Pagarlo envía un correo y un WhatsApp a la persona. Haz tus pruebas con viáticos de una [filial de pruebas](/empezar/salir-a-produccion#cómo-probar) y personas creadas para eso.
+  Un viático contabilizado o pagado no vuelve atrás por API. Pagarlo envía un correo y un WhatsApp a la persona. Haz tus pruebas con viáticos de una [filial de pruebas](/get-started/go-live#cómo-probar) y personas creadas para eso.
 </Warning>
 
 ## Pasos
@@ -79,7 +79,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
     - `converted_amount` es el monto en la moneda de la filial.
     - `allowance_segments` desglosa el viático por tarifa, con sus días y montos.
 
-    Recorre [todas las páginas](/reglas/paginacion-y-filtros#paginación) antes de actualizar viáticos.
+    Recorre [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de actualizar viáticos.
   </Step>
   <Step title="Márcalos como contabilizados">
     Registra el viático en tu ERP, guarda su `id` junto al asiento y márcalo:
@@ -170,9 +170,9 @@ Un viático puede no tener viaje. En ese caso, los tres campos llegan como `null
 
 ## Endpoints usados
 
-- [Listar viáticos](/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-list)
-- [Actualizar un viático](/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-partial-update)
-- [Listar viajes](/referencia/trips/public-v1-enterprises-subsidiaries-trips-list)
-- [Obtener un viaje](/referencia/trips/public-v1-enterprises-subsidiaries-trips-retrieve)
+- [Listar viáticos](/reference/allowances/public-v1-enterprises-subsidiaries-allowances-list)
+- [Actualizar un viático](/reference/allowances/public-v1-enterprises-subsidiaries-allowances-partial-update)
+- [Listar viajes](/reference/trips/public-v1-enterprises-subsidiaries-trips-list)
+- [Obtener un viaje](/reference/trips/public-v1-enterprises-subsidiaries-trips-retrieve)
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

@@ -9,24 +9,24 @@ rss: true
 <Update label="15 dic 2026" description="Viajes e impuestos" tags={["Gastos", "Fondos", "Viáticos"]} rss={{title: "Viajes e impuestos", description: "Los viáticos traen los datos de su viaje y los impuestos de un gasto, su código. Un fondo vencido ya no se puede abrir.", date: "2026-12-15"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Los [viáticos](/guias/viaticos-y-viajes) incluyen `trip_number` y `trip_internal_id`, los datos de su viaje.
+  - Los [viáticos](/guides/allowances-and-trips) incluyen `trip_number` y `trip_internal_id`, los datos de su viaje.
   - Cada impuesto en `taxes` de un gasto incluye `code` y `code_name`: su código y su nombre en el catálogo de la autoridad tributaria. Son `null` si el impuesto no tiene código.
 
   <Badge color="warning">Cambió</Badge>
 
-  - Un fondo `pending` ya no se puede abrir si su fecha de término pasó. La API responde `400` con `"code": "fund_end_date_passed"`. [Qué hacer](/guias/fondos#si-algo-falla).
+  - Un fondo `pending` ya no se puede abrir si su fecha de término pasó. La API responde `400` con `"code": "fund_end_date_passed"`. [Qué hacer](/guides/funds#si-algo-falla).
 </Update>
 
 <Update label="1 dic 2026" description="Categorías por centro de costo" tags={["Categorías"]} rss={{title: "Categorías por centro de costo", description: "Indica en qué centros de costo se puede usar cada categoría.", date: "2026-12-01"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Las [categorías](/guias/sincronizar-usuarios#centros-de-costo-y-categorías) aceptan `cost_center_ids` al crearlas y al actualizarlas. Indica en qué centros de costo se puede usar cada una.
+  - Las [categorías](/guides/sync-users#centros-de-costo-y-categorías) aceptan `cost_center_ids` al crearlas y al actualizarlas. Indica en qué centros de costo se puede usar cada una.
 </Update>
 
 <Update label="17 nov 2026" description="Viajes en la API" tags={["Viajes", "Viáticos", "Fondos"]} rss={{title: "Viajes en la API", description: "Lista y lee viajes, y relaciónalos con sus viáticos. Los fondos incluyen su centro de costo.", date: "2026-11-17"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Puedes [listar y leer viajes](/guias/viaticos-y-viajes#relaciona-el-viático-con-su-viaje).
+  - Puedes [listar y leer viajes](/guides/allowances-and-trips#relaciona-el-viático-con-su-viaje).
   - Los viáticos incluyen `trip_id`.
   - Los fondos incluyen `cost_center_id` y aceptan `expand=cost_center`.
 </Update>
@@ -40,7 +40,7 @@ rss: true
 <Update label="2 nov 2026" description="Orden y nombres únicos" tags={["Gastos", "Centros de costo", "Categorías"]} rss={{title: "Orden y nombres únicos", description: "Ordena los gastos por fecha de creación. Los centros de costo y las categorías ya no aceptan nombres repetidos en una filial.", date: "2026-11-02"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Las listas de gastos aceptan [`ordering`](/reglas/paginacion-y-filtros#filtros-de-gastos) para ordenar por fecha de creación. Un valor desconocido responde `400`.
+  - Las listas de gastos aceptan [`ordering`](/api-basics/pagination-and-filters#filtros-de-gastos) para ordenar por fecha de creación. Un valor desconocido responde `400`.
 
   <Badge color="warning">Cambió</Badge>
 
@@ -50,7 +50,7 @@ rss: true
 <Update label="26 oct 2026" description="Deshacer la contabilización o el pago de un gasto" tags={["Gastos", "Usuarios"]} rss={{title: "Deshacer la contabilización o el pago de un gasto", description: "Devuelve un gasto a su estado anterior y filtra los gastos por fondo. Desactivar a un usuario también le quita la jefatura.", date: "2026-10-26"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Puedes [deshacer](/guias/contabilizar-gastos#deshacer-un-cambio) la contabilización o el pago de un gasto, con un `rollback_comment` opcional.
+  - Puedes [deshacer](/guides/expense-accounting#deshacer-un-cambio) la contabilización o el pago de un gasto, con un `rollback_comment` opcional.
   - Las listas de gastos aceptan el filtro `fund_id`.
 
   <Badge color="warning">Cambió</Badge>
@@ -61,7 +61,7 @@ rss: true
 <Update label="13 oct 2026" description="Liquidar fondos" tags={["Fondos", "Usuarios"]} rss={{title: "Liquidar fondos", description: "Liquida un fondo desde tu ERP. Los centros de costo eliminados ya no mantienen activo a un usuario.", date: "2026-10-13"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Puedes [liquidar un fondo](/guias/fondos) con `"status": "settled"`.
+  - Puedes [liquidar un fondo](/guides/funds) con `"status": "settled"`.
 
   <Badge color="warning">Cambió</Badge>
 
@@ -71,7 +71,7 @@ rss: true
 <Update label="5 oct 2026" description="Grupos de usuarios" tags={["Grupos", "Usuarios", "Tarjetas"]} rss={{title: "Grupos de usuarios", description: "Administra grupos y sus miembros, y marca movimientos de tarjeta como procesados.", date: "2026-10-05"}}>
   <Badge color="success">Nuevo</Badge>
 
-  - Puedes crear y administrar [grupos de usuarios](/guias/sincronizar-usuarios#grupos) y sus miembros.
+  - Puedes crear y administrar [grupos de usuarios](/guides/sync-users#grupos) y sus miembros.
   - Los usuarios aceptan el filtro `group` y `expand=groups`.
-  - Cualquier empresa puede [marcar un movimiento de tarjeta](/guias/conciliar-tarjetas) como `compensated`.
+  - Cualquier empresa puede [marcar un movimiento de tarjeta](/guides/card-reconciliation) como `compensated`.
 </Update>

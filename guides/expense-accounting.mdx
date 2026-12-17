@@ -8,8 +8,8 @@ Al terminar, los gastos aprobados en Xpendit llegarán solos a tu ERP, y Xpendit
 
 ## Antes de empezar
 
-- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/empezar/inicio-rapido).
-- Los códigos de tu ERP en el `internal_id` de los centros de costo y las categorías. [Cómo cargarlos](/guias/sincronizar-usuarios).
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
+- Los códigos de tu ERP en el `internal_id` de los centros de costo y las categorías. [Cómo cargarlos](/guides/sync-users).
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
     Usa el `internal_id` de cada objeto para encontrar su código en tu ERP.
 
     <Warning>
-      Recorre [todas las páginas](/reglas/paginacion-y-filtros#paginación) antes de actualizar gastos. Un gasto contabilizado sale del filtro `state=approved`: si actualizas mientras paginas, te saltas resultados.
+      Recorre [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de actualizar gastos. Un gasto contabilizado sale del filtro `state=approved`: si actualizas mientras paginas, te saltas resultados.
     </Warning>
   </Step>
   <Step title="Regístralos en tu ERP">
@@ -154,7 +154,7 @@ Si quieres guardar un enlace en tu ERP, usa `permanent_file_url`. No vence, pero
 
 Empieza con un proceso programado, por ejemplo cada hora, que consulte `state=approved`. Es simple y se recupera solo: lo que no se procesó sigue en `approved`.
 
-Si necesitas reaccionar en el momento, suma el webhook [`expense.approved`](/webhooks/eventos#expense-approved). Mantén el proceso programado como respaldo, porque un aviso puede no llegar.
+Si necesitas reaccionar en el momento, suma el webhook [`expense.approved`](/webhooks/events#expense-approved). Mantén el proceso programado como respaldo, porque un aviso puede no llegar.
 
 ## Deshacer un cambio
 
@@ -239,9 +239,9 @@ if __name__ == "__main__":
 
 ## Endpoints usados
 
-- [Listar gastos](/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-list)
-- [Obtener un gasto](/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-retrieve)
-- [Actualizar un gasto](/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-partial-update)
-- [Descargar el comprobante](/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-file-content-retrieve)
+- [Listar gastos](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-list)
+- [Obtener un gasto](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-retrieve)
+- [Actualizar un gasto](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-partial-update)
+- [Descargar el comprobante](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-file-content-retrieve)
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

@@ -7,11 +7,11 @@ Al terminar, las altas, los cambios y las bajas de tu sistema de RR. HH. se refl
 
 ## Antes de empezar
 
-- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/empezar/inicio-rapido).
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
 - Un código propio y estable para cada persona, centro de costo y categoría. Irá en `internal_id`.
 
 <Warning>
-  Los usuarios y los grupos son de toda la empresa, también cuando pruebas con una filial de pruebas. Prueba con personas creadas para eso. [Qué queda separado](/empezar/salir-a-produccion#qué-queda-separado-y-qué-no).
+  Los usuarios y los grupos son de toda la empresa, también cuando pruebas con una filial de pruebas. Prueba con personas creadas para eso. [Qué queda separado](/get-started/go-live#qué-queda-separado-y-qué-no).
 </Warning>
 
 Sigue este orden, porque cada paso usa los `id` del anterior:
@@ -204,7 +204,7 @@ El `PUT` se puede repetir sin riesgo, así que es el más simple para una sincro
 
 ## Entérate de los cambios hechos en la plataforma
 
-Si alguien crea o edita un usuario en Xpendit, los webhooks [`user.created` y `user.updated`](/webhooks/eventos#user-created) te avisan.
+Si alguien crea o edita un usuario en Xpendit, los webhooks [`user.created` y `user.updated`](/webhooks/events#user-created) te avisan.
 
 ## Si algo falla
 
@@ -227,9 +227,9 @@ Si alguien crea o edita un usuario en Xpendit, los webhooks [`user.created` y `u
 
 ## Endpoints usados
 
-- [Crear un centro de costo](/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-create) y [listarlos](/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-list)
-- [Crear una categoría](/referencia/categories/public-v1-enterprises-subsidiaries-categories-create) y [listarlas](/referencia/categories/public-v1-enterprises-subsidiaries-categories-list)
-- [Crear un usuario](/referencia/users/public-v1-enterprises-users-create), [actualizarlo](/referencia/users/public-v1-enterprises-users-partial-update) y [listarlos](/referencia/users/public-v1-enterprises-users-list)
-- [Crear un grupo](/referencia/groups/public-v1-enterprises-groups-create) y [reemplazar sus usuarios](/referencia/groups/public-v1-enterprises-groups-users-update)
+- [Crear un centro de costo](/reference/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-create) y [listarlos](/reference/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-list)
+- [Crear una categoría](/reference/categories/public-v1-enterprises-subsidiaries-categories-create) y [listarlas](/reference/categories/public-v1-enterprises-subsidiaries-categories-list)
+- [Crear un usuario](/reference/users/public-v1-enterprises-users-create), [actualizarlo](/reference/users/public-v1-enterprises-users-partial-update) y [listarlos](/reference/users/public-v1-enterprises-users-list)
+- [Crear un grupo](/reference/groups/public-v1-enterprises-groups-create) y [reemplazar sus usuarios](/reference/groups/public-v1-enterprises-groups-users-update)
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

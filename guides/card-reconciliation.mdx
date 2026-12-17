@@ -8,7 +8,7 @@ Al terminar, cada movimiento de tarjeta quedará registrado una sola vez en tu E
 
 ## Antes de empezar
 
-- Una API key y el `id` de tu empresa. [Cómo obtenerlos](/empezar/inicio-rapido).
+- Una API key y el `id` de tu empresa. [Cómo obtenerlos](/get-started/quickstart).
 - Las tarjetas ya configuradas en Xpendit. No se crean por API.
 
 <Warning>
@@ -116,7 +116,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
 
     Los pagos y los cargos del banco no tienen un gasto que los justifique. Tráelos aparte, con `type=payment`, `type=extra_fee` o `type=associated_fee` y sin `reconciled`.
 
-    Termina de recorrer [todas las páginas](/reglas/paginacion-y-filtros#paginación) antes de marcar movimientos.
+    Termina de recorrer [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de marcar movimientos.
   </Step>
   <Step title="Regístralos en tu ERP y márcalos">
     Guarda el `id` del movimiento junto al asiento. Luego márcalo como `compensated`, para que no vuelva a aparecer en la próxima ejecución:
@@ -144,7 +144,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
 </Steps>
 
 <Note>
-  Compensar un movimiento no contabiliza sus gastos. Son dos cambios separados: para los gastos, sigue la guía [Contabilizar gastos](/guias/contabilizar-gastos).
+  Compensar un movimiento no contabiliza sus gastos. Son dos cambios separados: para los gastos, sigue la guía [Contabilizar gastos](/guides/expense-accounting).
 </Note>
 
 ## Lee los gastos con los datos de su tarjeta
@@ -155,7 +155,7 @@ La lista de gastos de una filial no dice con qué tarjeta se pagaron. Para saber
 /corporate-cards/{tarjeta}/billing-periods/{período}/expenses/?expand=card,billing_period,reconciliation
 ```
 
-Acepta los mismos [filtros](/reglas/paginacion-y-filtros#filtros-de-gastos) que la lista de gastos de una filial.
+Acepta los mismos [filtros](/api-basics/pagination-and-filters#filtros-de-gastos) que la lista de gastos de una filial.
 
 ## Deuda internacional traspasada
 
@@ -179,11 +179,11 @@ Consulta `billing-periods/{id}/debt/` para ver el movimiento del traspaso, la ta
 
 ## Endpoints usados
 
-- [Listar tarjetas](/referencia/cards/public-v1-enterprises-corporate-cards-list)
-- [Listar períodos](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-list)
-- [Listar movimientos](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-list)
-- [Compensar un movimiento](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-partial-update)
-- [Listar gastos de un período](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-expenses-list)
-- [Obtener la deuda traspasada](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-debt-retrieve)
+- [Listar tarjetas](/reference/cards/public-v1-enterprises-corporate-cards-list)
+- [Listar períodos](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-list)
+- [Listar movimientos](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-list)
+- [Compensar un movimiento](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-partial-update)
+- [Listar gastos de un período](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-expenses-list)
+- [Obtener la deuda traspasada](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-debt-retrieve)
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

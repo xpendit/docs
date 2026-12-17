@@ -122,7 +122,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/movements/{id}/'].patch",
       "update": {
         "summary": "Marcar movimiento como compensado",
-        "description": "Marca un movimiento como `compensated`, para que tu contabilidad no lo procese dos veces. Puedes guardar el número y la fecha del asiento en `accounted_id` y `accounted_at`. No se puede deshacer por API. Guía: [Conciliar tarjetas](/guias/conciliar-tarjetas)."
+        "description": "Marca un movimiento como `compensated`, para que tu contabilidad no lo procese dos veces. Puedes guardar el número y la fecha del asiento en `accounted_id` y `accounted_at`. No se puede deshacer por API. Guía: [Conciliar tarjetas](/guides/card-reconciliation)."
       }
     },
     {
@@ -157,7 +157,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/'].post",
       "update": {
         "summary": "Crear un grupo",
-        "description": "Crea un grupo. Necesita al menos una filial, una moneda, una acción permitida y un usuario. Identifica a cada usuario por `id` o por `internal_id`. Guía: [Grupos](/guias/sincronizar-usuarios#grupos)."
+        "description": "Crea un grupo. Necesita al menos una filial, una moneda, una acción permitida y un usuario. Identifica a cada usuario por `id` o por `internal_id`. Guía: [Grupos](/guides/sync-users#grupos)."
       }
     },
     {
@@ -220,7 +220,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/allowances/{id}/'].patch",
       "update": {
         "summary": "Actualizar un viático",
-        "description": "Cambia el estado de un viático `approved` o `accounted`:\n\n- `accounted`: con `accounted_id` opcional.\n- `paid`: con `paid_id` y `paid_at` opcionales. Xpendit avisa a la persona que se pagó.\n\nPor API no se puede volver a un estado anterior. Guía: [Viáticos y viajes](/guias/viaticos-y-viajes)."
+        "description": "Cambia el estado de un viático `approved` o `accounted`:\n\n- `accounted`: con `accounted_id` opcional.\n- `paid`: con `paid_id` y `paid_at` opcionales. Xpendit avisa a la persona que se pagó.\n\nPor API no se puede volver a un estado anterior. Guía: [Viáticos y viajes](/guides/allowances-and-trips)."
       }
     },
     {
@@ -283,35 +283,35 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/'].get",
       "update": {
         "summary": "Listar reportes",
-        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nLista los reportes de gastos de una filial.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guides/expense-accounting).\n\nLista los reportes de gastos de una filial.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
       }
     },
     {
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id_expense_report}/expenses/'].get",
       "update": {
         "summary": "Listar gastos del reporte",
-        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nLista los gastos de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guides/expense-accounting).\n\nLista los gastos de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
       }
     },
     {
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id_expense_report}/expenses/{id}/'].get",
       "update": {
         "summary": "Obtener un gasto del reporte",
-        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nObtiene un gasto de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guides/expense-accounting).\n\nObtiene un gasto de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
       }
     },
     {
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id}/'].get",
       "update": {
         "summary": "Obtener un reporte",
-        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nObtiene un reporte de gastos.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guides/expense-accounting).\n\nObtiene un reporte de gastos.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
       }
     },
     {
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id}/'].patch",
       "update": {
         "summary": "Actualizar un reporte",
-        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nCambia el estado de un reporte a `paid`, con `payment_internal_id` y `payment_date` opcionales, o a `accounted`, con `internal_id` opcional."
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guides/expense-accounting).\n\nCambia el estado de un reporte a `paid`, con `payment_internal_id` y `payment_date` opcionales, o a `accounted`, con `internal_id` opcional."
       }
     },
     {
@@ -332,7 +332,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/'].patch",
       "update": {
         "summary": "Actualizar un gasto",
-        "description": "Cambia el estado de un gasto:\n\n- `accounted`: con `accounted_id` y `accounted_at` opcionales.\n- `paid`: con `paid_id` y `paid_at` opcionales. Si el gasto es de un fondo recurrente, también repone el monto en el fondo.\n- `approved`, para deshacer: borra los datos de contabilización y de pago.\n- De `paid` a `accounted`, para deshacer: borra los datos de pago.\n\nAl deshacer puedes agregar un `rollback_comment`. No se puede deshacer un gasto de un fondo liquidado. Guía: [Contabilizar gastos](/guias/contabilizar-gastos)."
+        "description": "Cambia el estado de un gasto:\n\n- `accounted`: con `accounted_id` y `accounted_at` opcionales.\n- `paid`: con `paid_id` y `paid_at` opcionales. Si el gasto es de un fondo recurrente, también repone el monto en el fondo.\n- `approved`, para deshacer: borra los datos de contabilización y de pago.\n- De `paid` a `accounted`, para deshacer: borra los datos de pago.\n\nAl deshacer puedes agregar un `rollback_comment`. No se puede deshacer un gasto de un fondo liquidado. Guía: [Contabilizar gastos](/guides/expense-accounting)."
       }
     },
     {
@@ -388,7 +388,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/{id}/'].patch",
       "update": {
         "summary": "Actualizar un fondo",
-        "description": "Abre, cierra o liquida un fondo, o cambia su `description` o su `internal_id`:\n\n- `open`: registra la entrega del dinero de un fondo `pending`. Requiere `payment_date` y `admin_user_id`.\n- `closed`: el fondo deja de recibir gastos.\n- `settled`: cuadra el saldo que queda, también si es negativo. Requiere `payment_date` y `payment_method`, y en general `admin_user_id`.\n\nNo se puede abrir un fondo `pending` si su fecha de término ya pasó (`fund_end_date_passed`). Una liquidación no se puede deshacer por API. Guía: [Fondos](/guias/fondos)."
+        "description": "Abre, cierra o liquida un fondo, o cambia su `description` o su `internal_id`:\n\n- `open`: registra la entrega del dinero de un fondo `pending`. Requiere `payment_date` y `admin_user_id`.\n- `closed`: el fondo deja de recibir gastos.\n- `settled`: cuadra el saldo que queda, también si es negativo. Requiere `payment_date` y `payment_method`, y en general `admin_user_id`.\n\nNo se puede abrir un fondo `pending` si su fecha de término ya pasó (`fund_end_date_passed`). Una liquidación no se puede deshacer por API. Guía: [Fondos](/guides/funds)."
       }
     },
     {
@@ -423,7 +423,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/'].post",
       "update": {
         "summary": "Crear un usuario",
-        "description": "Crea un usuario con el rol de empleado. Envía `phone`, `email` o ambos.\n\nCon `allocations` le asignas filiales y centros de costo. Si no indicas centros de costo en una filial, queda asignado a **todos** los activos. Si omites `allocations`, el usuario se crea inactivo. Guía: [Usuarios](/guias/sincronizar-usuarios#usuarios)."
+        "description": "Crea un usuario con el rol de empleado. Envía `phone`, `email` o ambos.\n\nCon `allocations` le asignas filiales y centros de costo. Si no indicas centros de costo en una filial, queda asignado a **todos** los activos. Si omites `allocations`, el usuario se crea inactivo. Guía: [Usuarios](/guides/sync-users#usuarios)."
       }
     },
     {
@@ -437,7 +437,7 @@
       "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/{id}/'].patch",
       "update": {
         "summary": "Actualizar un usuario",
-        "description": "Cambia los datos de un usuario. Si omites `allocations`, sus asignaciones no cambian.\n\n`is_active` no se edita directamente: un usuario se activa al asignarle centros de costo y se desactiva con `\"allocations\": []`. Guía: [Usuarios](/guias/sincronizar-usuarios#usuarios)."
+        "description": "Cambia los datos de un usuario. Si omites `allocations`, sus asignaciones no cambian.\n\n`is_active` no se edita directamente: un usuario se activa al asignarle centros de costo y se desactiva con `\"allocations\": []`. Guía: [Usuarios](/guides/sync-users#usuarios)."
       }
     },
     {

@@ -8,11 +8,11 @@ Decide según el **código HTTP**. Los mensajes están en inglés y su texto pue
 | Código | Qué pasó | Qué hacer |
 | --- | --- | --- |
 | `400` | Un dato o un filtro no es válido, o el cambio de estado no está permitido | Corrige la solicitud. Repetirla igual no sirve |
-| `403` | Falta la API key, no es válida o es de otra empresa | Revisa la [autenticación](/empezar/autenticacion#si-recibes-un-403) |
+| `403` | Falta la API key, no es válida o es de otra empresa | Revisa la [autenticación](/get-started/authentication#si-recibes-un-403) |
 | `404` | El recurso no existe en esa empresa o filial | Revisa los `id` de la URL |
 | `409` | Un grupo está en uso y no se puede desactivar | Quita primero el uso, en la plataforma |
 | `503` | La consulta tardó demasiado y se detuvo | Usa filtros más acotados o un `page_size` menor |
-| Otros `5xx` | Hubo una falla temporal | [Comprueba y reintenta](/reglas/reintentos) |
+| Otros `5xx` | Hubo una falla temporal | [Comprueba y reintenta](/api-basics/retries) |
 
 Si recibes un `429`, trátalo como un `5xx`: espera y reintenta.
 

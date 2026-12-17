@@ -7,10 +7,10 @@ description: "Conecta Xpendit con tu ERP, tu sistema de RR. HH. o tus herramient
 Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjetas y viajes. Puedes leer y actualizar esos datos desde tus sistemas de dos formas:
 
 <Columns cols={2}>
-  <Card title="API" icon="code" href="/empezar/inicio-rapido">
+  <Card title="API" icon="code" href="/get-started/quickstart">
     Tu servidor consulta y actualiza datos en Xpendit cuando lo necesita.
   </Card>
-  <Card title="Webhooks" icon="webhook" href="/webhooks/recibir">
+  <Card title="Webhooks" icon="webhook" href="/webhooks/receive">
     Xpendit avisa a tu servidor cuando cambia un gasto o un usuario.
   </Card>
 </Columns>
@@ -19,34 +19,34 @@ Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjeta
 
 | Si quieres… | Usa | Empieza por |
 | --- | --- | --- |
-| Llevar los gastos aprobados a tu ERP y marcarlos como contabilizados o pagados | API | [Contabilizar gastos](/guias/contabilizar-gastos) |
-| Crear y actualizar usuarios, grupos, centros de costo y categorías | API | [Usuarios, grupos y centros de costo](/guias/sincronizar-usuarios) |
-| Leer tarjetas, períodos y movimientos, y marcar los movimientos ya procesados | API | [Conciliar tarjetas](/guias/conciliar-tarjetas) |
-| Leer, abrir, cerrar y liquidar fondos | API | [Fondos](/guias/fondos) |
-| Contabilizar y pagar viáticos, y leer viajes | API | [Viáticos y viajes](/guias/viaticos-y-viajes) |
-| Recibir un aviso cuando se crea o se aprueba un gasto, o cambia un usuario | Webhooks | [Recibir webhooks](/webhooks/recibir) |
+| Llevar los gastos aprobados a tu ERP y marcarlos como contabilizados o pagados | API | [Contabilizar gastos](/guides/expense-accounting) |
+| Crear y actualizar usuarios, grupos, centros de costo y categorías | API | [Usuarios, grupos y centros de costo](/guides/sync-users) |
+| Leer tarjetas, períodos y movimientos, y marcar los movimientos ya procesados | API | [Conciliar tarjetas](/guides/card-reconciliation) |
+| Leer, abrir, cerrar y liquidar fondos | API | [Fondos](/guides/funds) |
+| Contabilizar y pagar viáticos, y leer viajes | API | [Viáticos y viajes](/guides/allowances-and-trips) |
+| Recibir un aviso cuando se crea o se aprueba un gasto, o cambia un usuario | Webhooks | [Recibir webhooks](/webhooks/receive) |
 
 ## Datos básicos
 
 | Dato | Valor |
 | --- | --- |
 | URL base | `https://xcore.xpendit.com/public/v1/` |
-| Autenticación | Encabezado `Authorization: Api-Key en_sk_...`. [Ver más](/empezar/autenticacion) |
+| Autenticación | Encabezado `Authorization: Api-Key en_sk_...`. [Ver más](/get-started/authentication) |
 | Formato | JSON en las solicitudes y en las respuestas |
-| Listas | 100 resultados por página, hasta 1.000. [Ver más](/reglas/paginacion-y-filtros) |
-| Errores | Código HTTP y un mensaje en inglés. [Ver más](/reglas/errores) |
-| Fechas | ISO 8601, en UTC. [Ver más](/empezar/conceptos#formatos) |
+| Listas | 100 resultados por página, hasta 1.000. [Ver más](/api-basics/pagination-and-filters) |
+| Errores | Código HTTP y un mensaje en inglés. [Ver más](/api-basics/errors) |
+| Fechas | ISO 8601, en UTC. [Ver más](/get-started/concepts#formatos) |
 
 ## Primeros pasos
 
 <Columns cols={3}>
-  <Card title="Haz tu primera llamada" icon="rocket" href="/empezar/inicio-rapido">
+  <Card title="Haz tu primera llamada" icon="rocket" href="/get-started/quickstart">
     Comprueba tu API key y lista gastos.
   </Card>
-  <Card title="Entiende el modelo" icon="network" href="/empezar/conceptos">
+  <Card title="Entiende el modelo" icon="network" href="/get-started/concepts">
     Qué pertenece a qué, y los estados de cada objeto.
   </Card>
-  <Card title="Revisa la referencia" icon="braces" href="/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-list">
+  <Card title="Revisa la referencia" icon="braces" href="/reference/expenses/public-v1-enterprises-subsidiaries-expenses-list">
     Todos los endpoints, con ejemplos.
   </Card>
 </Columns>

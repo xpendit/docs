@@ -66,7 +66,7 @@ stateDiagram-v2
 | `accounted` | Está registrado en tu contabilidad | La plataforma o tu integración |
 | `paid` | Está pagado | La plataforma o tu integración |
 
-Tu integración puede hacer solo los cambios marcados con `API`. La guía [Contabilizar gastos](/guias/contabilizar-gastos) los explica.
+Tu integración puede hacer solo los cambios marcados con `API`. La guía [Contabilizar gastos](/guides/expense-accounting) los explica.
 
 ## Estados de un viático
 
@@ -103,14 +103,14 @@ El campo es `compensation_status`.
 
 ## Usuarios activos e inactivos
 
-`is_active` no se edita directamente. Un usuario está activo si tiene al menos un centro de costo asignado. Lo activas o desactivas con el campo `allocations`, como explica la guía de [usuarios](/guias/sincronizar-usuarios).
+`is_active` no se edita directamente. Un usuario está activo si tiene al menos un centro de costo asignado. Lo activas o desactivas con el campo `allocations`, como explica la guía de [usuarios](/guides/sync-users).
 
 ## Formatos
 
 - **Fechas:** llegan en ISO 8601 y en UTC, por ejemplo `2027-01-15T10:30:00Z`.
 - **Montos de un gasto o un fondo:** son números, con la moneda en `currency`. Por ejemplo, `"amount": 45990, "currency": "CLP"`.
 - **Montos de un viático, un período o un movimiento:** son un objeto. Por ejemplo, `"amount": { "amount": 45990, "currency": "CLP" }`.
-- **Objetos relacionados:** llegan como un `id`. Pide el objeto completo con [`expand`](/reglas/paginacion-y-filtros#datos-relacionados-con-expand).
+- **Objetos relacionados:** llegan como un `id`. Pide el objeto completo con [`expand`](/api-basics/pagination-and-filters#datos-relacionados-con-expand).
 - **Campos `status` y `error`:** toda respuesta JSON correcta los agrega. Guíate por el código HTTP y no por `status`: en un fondo, un viaje o un período, ese campo es el estado del objeto.
 
 ## Reportes de gastos

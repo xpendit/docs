@@ -8,8 +8,8 @@ Al terminar, tu ERP registrará en Xpendit cuándo se entrega el dinero de un fo
 
 ## Antes de empezar
 
-- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/empezar/inicio-rapido).
-- El `id` del administrador en cuyo nombre actúas (`admin_user_id`). Búscalo en la [lista de usuarios](/referencia/users/public-v1-enterprises-users-list). Para liquidar, debe tener permiso de liquidar fondos.
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
+- El `id` del administrador en cuyo nombre actúas (`admin_user_id`). Búscalo en la [lista de usuarios](/reference/users/public-v1-enterprises-users-list). Para liquidar, debe tener permiso de liquidar fondos.
 
 ```mermaid
 stateDiagram-v2
@@ -115,7 +115,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
     `payment_date` no puede ser una fecha futura en UTC. `payment_method` puede ser `transfer` o `cash`.
   </Step>
   <Step title="Lee sus gastos y movimientos">
-    Los gastos rendidos al fondo se listan con `expenses/?fund_id={fondo}`. Contabilízalos y págalos como [cualquier otro gasto](/guias/contabilizar-gastos).
+    Los gastos rendidos al fondo se listan con `expenses/?fund_id={fondo}`. Contabilízalos y págalos como [cualquier otro gasto](/guides/expense-accounting).
 
     Para ver cada cambio del saldo, lista los movimientos. El más nuevo va primero:
 
@@ -209,9 +209,9 @@ Este endpoint responde `400` ante cualquier problema, también si el fondo no ex
 
 ## Endpoints usados
 
-- [Listar fondos](/referencia/funds/public-v1-enterprises-subsidiaries-funds-list)
-- [Obtener un fondo](/referencia/funds/public-v1-enterprises-subsidiaries-funds-retrieve)
-- [Actualizar un fondo](/referencia/funds/public-v1-enterprises-subsidiaries-funds-partial-update)
-- [Listar movimientos de un fondo](/referencia/funds/public-v1-enterprises-subsidiaries-funds-movements-list)
+- [Listar fondos](/reference/funds/public-v1-enterprises-subsidiaries-funds-list)
+- [Obtener un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-retrieve)
+- [Actualizar un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-partial-update)
+- [Listar movimientos de un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-movements-list)
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).
