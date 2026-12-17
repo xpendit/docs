@@ -1,0 +1,178 @@
+---
+title: "Contabilizar y pagar viáticos"
+sidebarTitle: "Viáticos y viajes"
+description: "Trae los viáticos aprobados, regístralos y relaciónalos con su viaje."
+---
+
+Al terminar, los viáticos aprobados llegarán a tu ERP, y Xpendit avisará a cada persona cuando se pague el suyo.
+
+Un viático es un monto por día, según una tarifa. No tiene comprobantes como un gasto. Puede pertenecer a un viaje.
+
+## Antes de empezar
+
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
+
+```mermaid
+flowchart LR
+  A[approved] -->|contabilizar| B[accounted] -->|pagar| C[paid]
+  A -->|pagar| C
+```
+
+<Warning>
+  Un viático contabilizado o pagado no vuelve atrás por API. Pagarlo envía un correo y un WhatsApp a la persona. Haz tus pruebas con viáticos de una [filial de pruebas](/get-started/go-live#cómo-probar) y personas creadas para eso.
+</Warning>
+
+## Pasos
+
+Los ejemplos de Python comparten este inicio:
+
+```python
+import os
+import requests
+
+SUBSIDIARY = (
+    f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+    f"/subsidiaries/{os.environ['SUBSIDIARY_ID']}"
+)
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+```
+
+<Steps>
+  <Step title="Trae los viáticos aprobados">
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/allowances/?state=approved&expand=beneficiary,cost_center,allowance_segments" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    response = session.get(
+        f"{SUBSIDIARY}/allowances/",
+        params={"state": "approved", "expand": "beneficiary,cost_center,allowance_segments"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    allowances = response.json()["results"]
+    ```
+    </CodeGroup>
+
+    Estos son los campos más útiles:
+
+    ```json
+    {
+      "id": "b2536475-2c2c-4b4c-8d4e-001122334455",
+      "allowance_number": 57,
+      "state": "approved",
+      "start_date": "2027-01-11",
+      "end_date": "2027-01-13",
+      "days": 3.0,
+      "amount": { "amount": 128500, "currency": "CLP" },
+      "converted_amount": 128500,
+      "trip_id": "d4e5f607-4444-4d5e-9f60-223344556677",
+      "trip_internal_id": "TRV-128",
+      "beneficiary": { "email": "camila.rojas@example.com", "internal_id": "EMP-330" },
+      "cost_center": { "name": "Operaciones", "internal_id": "CC-2087" }
+    }
+    ```
+
+    - `converted_amount` es el monto en la moneda de la filial.
+    - `allowance_segments` desglosa el viático por tarifa, con sus días y montos.
+
+    Recorre [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de actualizar viáticos.
+  </Step>
+  <Step title="Márcalos como contabilizados">
+    Registra el viático en tu ERP, guarda su `id` junto al asiento y márcalo:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/allowances/$ALLOWANCE_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"state": "accounted", "accounted_id": "ASIENTO-3010"}'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{SUBSIDIARY}/allowances/{allowance_id}/",
+        json={"state": "accounted", "accounted_id": "ASIENTO-3010"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    A diferencia de los gastos, un viático no tiene `accounted_at`.
+  </Step>
+  <Step title="Márcalos como pagados">
+    Envía al mismo endpoint:
+
+    ```json
+    { "state": "paid", "paid_id": "PAGO-91", "paid_at": "2027-01-20T15:00:00Z" }
+    ```
+
+    Envía siempre `paid_at`: si la omites, queda vacía.
+  </Step>
+</Steps>
+
+## Relaciona el viático con su viaje
+
+Si el viático es de un viaje, trae `trip_id`, `trip_number` y `trip_internal_id`. Con `trip_id` puedes leer el viaje completo:
+
+```bash wrap
+curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/trips/$TRIP_ID/" \
+  -H "Authorization: Api-Key $XPENDIT_API_KEY"
+```
+
+```json
+{
+  "id": "d4e5f607-4444-4d5e-9f60-223344556677",
+  "trip_number": 128,
+  "internal_id": "TRV-128",
+  "status": "completed",
+  "trip_mode": "round_trip",
+  "start_date": "2027-01-11T08:00:00Z",
+  "end_date": "2027-01-13T20:00:00Z",
+  "origin": { "type": "city", "id": "3871336", "name": "Santiago" },
+  "destination": { "type": "city", "id": "3893894", "name": "Concepción" },
+  "allowance_ids": ["b2536475-2c2c-4b4c-8d4e-001122334455"],
+  "card_ids": ["07819aca-7171-4091-8293-556677889900"]
+}
+```
+
+`card_ids` son las tarjetas que se usaron en los gastos del viaje.
+
+| Estado del viaje | Qué significa |
+| --- | --- |
+| `pending_approval` | Espera aprobación |
+| `upcoming` | Está aprobado y aún no empieza |
+| `active` | Está en curso |
+| `completed` | Terminó |
+| `rejected` | Fue rechazado |
+| `canceled` | Fue cancelado |
+| `lost` | Se canceló y se registró el monto perdido |
+
+Un viático puede no tener viaje. En ese caso, los tres campos llegan como `null`.
+
+## Si algo falla
+
+| Mensaje | Causa | Qué hacer |
+| --- | --- | --- |
+| `Allowance is already in accounted state.` | El viático ya tiene ese estado | Si estás reintentando, dalo por hecho |
+| `Cannot change state from 'pending'. Allowance must be in 'approved' or 'accounted' state.` | El viático no está aprobado, o ya está pagado | Lee el viático y revisa `state` |
+| `Cannot modify paid_id when allowance is or will be accounted.` | Enviaste datos de pago sin el estado `paid` | Envía `paid_id` y `paid_at` junto con `"state": "paid"` |
+
+## Qué no se puede hacer por API
+
+- Crear, aprobar o rechazar viáticos y viajes.
+- Devolver un viático a un estado anterior.
+- Filtrar viajes por estado, persona o fecha.
+
+## Endpoints usados
+
+- [Listar viáticos](/reference/allowances/public-v1-enterprises-subsidiaries-allowances-list)
+- [Actualizar un viático](/reference/allowances/public-v1-enterprises-subsidiaries-allowances-partial-update)
+- [Listar viajes](/reference/trips/public-v1-enterprises-subsidiaries-trips-list)
+- [Obtener un viaje](/reference/trips/public-v1-enterprises-subsidiaries-trips-retrieve)
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

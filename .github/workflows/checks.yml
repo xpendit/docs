@@ -1,0 +1,23 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global mint
+      - run: mint validate
+      - run: mint broken-links --check-anchors --check-redirects
+      - run: mint a11y
+      - name: Spec matches the overlay
+        run: python3 scripts/sync-openapi.py < api/openapi.json && git diff --exit-code api/openapi.json
+      - name: Unreleased MCP address stays out
+        run: "! grep -rIil 'm[c]p\\.xpendit' . --exclude-dir=.git --exclude-dir=node_modules"

@@ -1,0 +1,37 @@
+---
+title: "Autenticación"
+description: "Cómo enviar tu API key, qué permite y qué revisar si recibes un 403."
+---
+
+Envía tu API key en el encabezado `Authorization` de cada solicitud:
+
+```text
+Authorization: Api-Key en_sk_...
+```
+
+La palabra `Api-Key` y el espacio son obligatorios. La API no acepta la API key como parámetro de la URL.
+
+## Obtén, cambia o revoca una API key
+
+Escribe a [soporte@xpendit.com](mailto:soporte@xpendit.com). Las API keys no se administran desde la plataforma.
+
+Si una API key se filtra, pide de inmediato que la revoquen y que te entreguen otra.
+
+## Qué permite una API key
+
+Cada API key pertenece a una empresa y da acceso a todas sus filiales. No distingue usuarios ni permisos: quien la tiene puede leer y cambiar todo lo que la API permite. Trátala como una contraseña:
+
+- Guárdala en un gestor de secretos, nunca en el código.
+- No la uses en un navegador ni en una app móvil.
+- No la escribas en tus registros.
+
+## Si recibes un 403
+
+Todos los problemas de autenticación responden `403`. La API no usa `401`.
+
+| Qué revisar | Detalle |
+| --- | --- |
+| El formato | Falta `Api-Key` o el espacio antes de la API key |
+| La API key | Está incompleta, fue revocada o no empieza con `en_sk_` |
+| La empresa | El `id` de empresa de la URL no existe o no es el de la empresa dueña de la API key |
+| La función | En los endpoints de grupos, tu empresa no tiene activados los grupos personalizados. El mensaje es `Custom user groups are not enabled for this enterprise.` |

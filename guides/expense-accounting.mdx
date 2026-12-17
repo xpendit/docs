@@ -1,0 +1,247 @@
+---
+title: "Contabilizar gastos en tu ERP"
+sidebarTitle: "Contabilizar gastos"
+description: "Trae los gastos aprobados, regístralos en tu ERP y márcalos como contabilizados en Xpendit."
+---
+
+Al terminar, los gastos aprobados en Xpendit llegarán solos a tu ERP, y Xpendit mostrará cuáles ya están contabilizados y pagados.
+
+## Antes de empezar
+
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
+- Los códigos de tu ERP en el `internal_id` de los centros de costo y las categorías. [Cómo cargarlos](/guides/sync-users).
+
+```mermaid
+flowchart LR
+  A[approved] -->|contabilizar| B[accounted] -->|pagar| C[paid]
+  A -->|pagar| C
+  B -.->|deshacer| A
+  C -.->|deshacer| B
+  C -.->|deshacer| A
+```
+
+## Pasos
+
+Los ejemplos de Python comparten este inicio:
+
+```python
+import os
+import requests
+
+EXPENSES = (
+    f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+    f"/subsidiaries/{os.environ['SUBSIDIARY_ID']}/expenses/"
+)
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+```
+
+<Steps>
+  <Step title="Trae los gastos aprobados">
+    Pide el centro de costo, la categoría y el usuario en la misma llamada:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/expenses/?state=approved&expand=cost_center,category,user" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    response = session.get(
+        EXPENSES,
+        params={"state": "approved", "expand": "cost_center,category,user"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    expenses = response.json()["results"]
+    ```
+    </CodeGroup>
+
+    Cada gasto trae muchos campos. Estos son los que más se usan en un asiento:
+
+    ```json
+    {
+      "id": "6d0e1f20-dddd-46e7-88f9-bbccddeeff00",
+      "expense_number": 842,
+      "description": "Almuerzo con cliente",
+      "state": "approved",
+      "date": "2027-01-15T00:00:00Z",
+      "amount": 45990,
+      "currency": "CLP",
+      "net_amount": 38647,
+      "tax_amount": 7343,
+      "document_id": "123456",
+      "provider_identifier": "76.111.222-3",
+      "cost_center": { "name": "Ventas", "internal_id": "CC-100" },
+      "category": { "name": "Alimentación", "internal_id": "CTA-5201" },
+      "user": { "email": "juan.perez@example.com", "internal_id": "EMP-118" }
+    }
+    ```
+
+    Usa el `internal_id` de cada objeto para encontrar su código en tu ERP.
+
+    <Warning>
+      Recorre [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de actualizar gastos. Un gasto contabilizado sale del filtro `state=approved`: si actualizas mientras paginas, te saltas resultados.
+    </Warning>
+  </Step>
+  <Step title="Regístralos en tu ERP">
+    Guarda el `id` del gasto junto al asiento. Antes de crear un asiento, busca si ya existe uno con ese `id`. Así no contabilizas dos veces un gasto si tu proceso se interrumpe.
+  </Step>
+  <Step title="Márcalos como contabilizados">
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/expenses/$EXPENSE_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"state": "accounted", "accounted_id": "ASIENTO-1042", "accounted_at": "2027-01-31"}'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{EXPENSES}{expense_id}/",
+        json={"state": "accounted", "accounted_id": "ASIENTO-1042", "accounted_at": "2027-01-31"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    - `accounted_id` es el número de asiento en tu ERP. Es opcional, pero te permite rastrear el gasto desde ambos lados.
+    - `accounted_at` es la fecha contable. Si la omites, se usa la fecha y hora actual.
+  </Step>
+  <Step title="Márcalos como pagados">
+    Cuando hagas el reembolso, envía el estado `paid` al mismo endpoint:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/expenses/$EXPENSE_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"state": "paid", "paid_id": "PAGO-88", "paid_at": "2027-02-05"}'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{EXPENSES}{expense_id}/",
+        json={"state": "paid", "paid_id": "PAGO-88", "paid_at": "2027-02-05"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    Envía siempre `paid_at`: si la omites, queda vacía.
+
+    <Note>
+      Si el gasto pertenece a un fondo recurrente, marcarlo como pagado también repone ese monto en el fondo.
+    </Note>
+  </Step>
+</Steps>
+
+## Descarga el comprobante
+
+`GET .../expenses/{id}/file/content/` redirige a un enlace que dura 5 minutos. Agrega `download=true` para recibir el archivo directamente:
+
+```bash wrap
+curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/expenses/$EXPENSE_ID/file/content/?download=true" \
+  -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+  --output comprobante
+```
+
+Si quieres guardar un enlace en tu ERP, usa `permanent_file_url`. No vence, pero para abrirlo hay que enviar la API key. El enlace de `url` se abre sin API key, pero vence.
+
+## Cuándo ejecutarlo
+
+Empieza con un proceso programado, por ejemplo cada hora, que consulte `state=approved`. Es simple y se recupera solo: lo que no se procesó sigue en `approved`.
+
+Si necesitas reaccionar en el momento, suma el webhook [`expense.approved`](/webhooks/events#expense-approved). Mantén el proceso programado como respaldo, porque un aviso puede no llegar.
+
+## Deshacer un cambio
+
+Envía el estado anterior y, si quieres, un comentario:
+
+```json
+{ "state": "approved", "rollback_comment": "Asiento anulado en el ERP" }
+```
+
+- Volver a `approved` borra los datos de contabilización y de pago.
+- Volver de `paid` a `accounted` borra solo los datos de pago.
+- Deshacer el pago de un gasto de un fondo recurrente también revierte la reposición.
+- No puedes deshacer un gasto de un fondo ya liquidado.
+
+## Ejemplo completo
+
+Este programa trae los gastos aprobados, los registra y los marca. Reemplaza `post_to_erp` por la llamada a tu ERP.
+
+```python sync_expenses.py
+import os
+
+import requests
+
+EXPENSES = (
+    f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+    f"/subsidiaries/{os.environ['SUBSIDIARY_ID']}/expenses/"
+)
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+
+
+def approved_expenses():
+    """Read every page before changing anything."""
+    url, params = EXPENSES, {"state": "approved", "expand": "cost_center,category,user"}
+    expenses = []
+    while url:
+        response = session.get(url, params=params, timeout=60)
+        response.raise_for_status()
+        page = response.json()
+        expenses += page["results"]
+        url, params = page["next"], None
+    return expenses
+
+
+def post_to_erp(expense):
+    """Must return the existing entry when this expense id was already posted."""
+    return f"ASIENTO-{expense['expense_number']}"
+
+
+def mark_as_accounted(expense_id, entry_id):
+    url = f"{EXPENSES}{expense_id}/"
+    response = session.patch(url, json={"state": "accounted", "accounted_id": entry_id}, timeout=60)
+    if response.status_code == 400:
+        current = session.get(url, timeout=60)
+        current.raise_for_status()
+        if current.json()["state"] in ("accounted", "paid"):
+            return  # A previous run already did it.
+    response.raise_for_status()
+
+
+if __name__ == "__main__":
+    for expense in approved_expenses():
+        try:
+            mark_as_accounted(expense["id"], post_to_erp(expense))
+        except requests.RequestException as error:
+            print(f"Expense {expense['id']} will be retried on the next run: {error}")
+```
+
+## Si algo falla
+
+| Mensaje | Causa | Qué hacer |
+| --- | --- | --- |
+| `Expense is already in Accounted state.` | El gasto ya tiene ese estado | Si estás reintentando, dalo por hecho |
+| `Cannot change state from 'pending'. Expense must be in 'approved', 'accounted' or 'paid' state.` | El gasto aún no está aprobado, o fue rechazado | Espera la aprobación. No se puede aprobar por API |
+| `Cannot modify paid_id when expense is or will be accounted.` | Enviaste datos de pago con el estado `accounted` | Envía `paid_id` y `paid_at` solo con `paid` |
+| `You cannot rollback a paid expense in a settled fund` | El gasto es de un fondo liquidado | No se puede deshacer |
+
+## Qué no se puede hacer por API
+
+- Crear, aprobar, rechazar o eliminar gastos.
+- Filtrar gastos por fecha de aprobación o de modificación.
+
+## Endpoints usados
+
+- [Listar gastos](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-list)
+- [Obtener un gasto](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-retrieve)
+- [Actualizar un gasto](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-partial-update)
+- [Descargar el comprobante](/reference/expenses/public-v1-enterprises-subsidiaries-expenses-file-content-retrieve)
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

@@ -1,0 +1,118 @@
+---
+title: "Conceptos y estados"
+description: "Qué pertenece a qué en Xpendit, cómo avanza cada objeto y en qué formato llegan los datos."
+---
+
+## Empresa y filiales
+
+Una **empresa** tiene una o más **filiales**. Los usuarios, los grupos y las tarjetas son de la empresa. Los gastos, los fondos, los viáticos, los viajes, los centros de costo y las categorías son de una filial.
+
+```mermaid
+flowchart LR
+  E[Empresa] --> U[Usuarios]
+  E --> G[Grupos]
+  E --> T[Tarjetas] --> P[Períodos] --> M[Movimientos]
+  E --> F[Filiales]
+  F --> GA[Gastos]
+  F --> FO[Fondos] --> MF[Movimientos del fondo]
+  F --> V[Viáticos]
+  F --> VI[Viajes]
+  F --> CC[Centros de costo]
+  F --> CA[Categorías]
+```
+
+La URL de cada endpoint sigue ese orden. Por ejemplo, un gasto está en `/enterprises/{empresa}/subsidiaries/{filial}/expenses/{gasto}/`.
+
+| Objeto | En la API | Qué es |
+| --- | --- | --- |
+| Gasto | `expense` | Una compra o un kilometraje que una persona rinde |
+| Fondo | `fund` | Dinero que se entrega a una persona para gastar y rendir. Puede ser recurrente (`recurrent`) o de una vez (`one_time`) |
+| Viático | `allowance` | Un monto por día para una persona, según una tarifa |
+| Viaje | `trip` | Un viaje de una persona, con sus viáticos y tarjetas asociados |
+| Tarjeta | `corporate-card` | Una tarjeta de la empresa, con períodos de facturación y movimientos |
+| Centro de costo | `cost-center` | El área o proyecto que asume el gasto |
+| Categoría | `category` | El tipo de gasto |
+| Grupo | `group` | Un conjunto de usuarios con acciones permitidas en común |
+
+## `id` e `internal_id`
+
+- `id` es el identificador de Xpendit, un UUID. Úsalo en las URL y guárdalo junto a tu propio registro.
+- `internal_id` es **tu** código: el del ERP o el del sistema de RR. HH. Úsalo para relacionar los datos de Xpendit con los tuyos.
+
+## Estados de un gasto
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> draft
+  [*] --> pending
+  draft --> pending
+  pending --> approved
+  pending --> rejected
+  approved --> accounted: API
+  accounted --> paid: API
+  approved --> paid: API
+  accounted --> approved: API
+  paid --> accounted: API
+  paid --> approved: API
+```
+
+| Estado | Qué significa | Quién lo cambia |
+| --- | --- | --- |
+| `draft` | Le falta información | La plataforma |
+| `pending` | Espera aprobación | La plataforma |
+| `rejected` | Fue rechazado | La plataforma |
+| `approved` | Tiene todas las aprobaciones. Está listo para tu ERP | La plataforma, o tu integración al deshacer |
+| `accounted` | Está registrado en tu contabilidad | La plataforma o tu integración |
+| `paid` | Está pagado | La plataforma o tu integración |
+
+Tu integración puede hacer solo los cambios marcados con `API`. La guía [Contabilizar gastos](/guides/expense-accounting) los explica.
+
+## Estados de un viático
+
+| Estado | Qué significa | Quién lo cambia |
+| --- | --- | --- |
+| `pending` | Espera aprobación | La plataforma |
+| `rejected` | Fue rechazado | La plataforma |
+| `approved` | Está aprobado | La plataforma |
+| `accounted` | Está registrado en tu contabilidad | La plataforma o tu integración |
+| `paid` | Está pagado | La plataforma o tu integración |
+
+Por API, un viático solo avanza: no puedes devolverlo a un estado anterior.
+
+## Estados de un fondo
+
+| Estado | Qué significa | Quién lo cambia |
+| --- | --- | --- |
+| `pending_approval` | Espera aprobación | La plataforma |
+| `rejected` | Fue rechazado | La plataforma |
+| `pending` | Está aprobado, pero aún no se entrega el dinero | La plataforma |
+| `open` | Está en uso | La plataforma o tu integración |
+| `closed` | No recibe más gastos | La plataforma o tu integración |
+| `pending_settlement` | Sus gastos ya se procesaron y falta cuadrar el saldo | La plataforma |
+| `settled` | Está liquidado: su saldo es cero | La plataforma o tu integración |
+
+## Estados de un movimiento de tarjeta
+
+El campo es `compensation_status`.
+
+| Estado | Qué significa | Quién lo cambia |
+| --- | --- | --- |
+| `pending` | Tu contabilidad aún no lo procesa | Es el valor inicial |
+| `compensated` | Tu contabilidad ya lo procesó | Tu integración. No se puede deshacer por API |
+
+## Usuarios activos e inactivos
+
+`is_active` no se edita directamente. Un usuario está activo si tiene al menos un centro de costo asignado. Lo activas o desactivas con el campo `allocations`, como explica la guía de [usuarios](/guides/sync-users).
+
+## Formatos
+
+- **Fechas:** llegan en ISO 8601 y en UTC, por ejemplo `2027-01-15T10:30:00Z`.
+- **Montos de un gasto o un fondo:** son números, con la moneda en `currency`. Por ejemplo, `"amount": 45990, "currency": "CLP"`.
+- **Montos de un viático, un período o un movimiento:** son un objeto. Por ejemplo, `"amount": { "amount": 45990, "currency": "CLP" }`.
+- **Objetos relacionados:** llegan como un `id`. Pide el objeto completo con [`expand`](/api-basics/pagination-and-filters#datos-relacionados-con-expand).
+- **Campos `status` y `error`:** toda respuesta JSON correcta los agrega. Guíate por el código HTTP y no por `status`: en un fondo, un viaje o un período, ese campo es el estado del objeto.
+
+## Reportes de gastos
+
+Los endpoints de `expense-reports` están obsoletos y podrían eliminarse en una versión futura. Trabaja directamente con gastos.

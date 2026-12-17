@@ -1,0 +1,91 @@
+---
+title: "Recibir webhooks"
+description: "Recibe un aviso en tu servidor cuando cambia un gasto o un usuario en Xpendit."
+---
+
+Un webhook es un `POST` con JSON que Xpendit envía a una dirección tuya cuando ocurre un [evento](/webhooks/events). Sirve para reaccionar en el momento, sin consultar la API a cada rato.
+
+Los webhooks no reemplazan a la API. Úsalos como aviso, y consulta la API para confirmar el estado actual.
+
+## Actívalos
+
+Se activan **por filial** y por ahora no se configuran desde la plataforma. Escribe a [soporte@xpendit.com](mailto:soporte@xpendit.com) con:
+
+- La dirección HTTPS de tu servidor.
+- Las filiales que quieres conectar. Para probar, pide los webhooks de tu [filial de pruebas](/get-started/go-live#cómo-probar).
+- Los eventos que quieres recibir.
+
+Recibirás un secreto que empieza con `whsec_`. Guárdalo en tu gestor de secretos: lo necesitas para [verificar la firma](/webhooks/verify-signature).
+
+## Maneja cada envío
+
+```mermaid
+sequenceDiagram
+  participant X as Xpendit
+  participant S as Tu servidor
+  participant C as Tu cola
+  X->>S: POST con el evento
+  S->>S: Verifica la firma
+  S->>S: ¿Ya recibió este svix-id?
+  S->>C: Guarda el evento
+  S-->>X: 204
+  C->>C: Procesa el evento
+```
+
+<Steps>
+  <Step title="Verifica la firma">
+    Así sabes que el envío viene de Xpendit y que nadie lo cambió. Si la firma no es válida, responde `400`. [Cómo hacerlo](/webhooks/verify-signature).
+  </Step>
+  <Step title="Descarta los repetidos">
+    El encabezado `svix-id` identifica cada mensaje y se mantiene igual en los reintentos. Si ya lo guardaste, responde `204` y termina.
+  </Step>
+  <Step title="Guarda el evento y responde">
+    Guarda el cuerpo y el `svix-id` juntos, y responde con un código `2xx`. Tienes 30 segundos.
+  </Step>
+  <Step title="Procesa después">
+    Haz el trabajo lento, como registrar el gasto en tu ERP, fuera de la solicitud.
+  </Step>
+</Steps>
+
+## Qué esperar de la entrega
+
+- **Un evento puede llegar más de una vez.** Por eso descartas los repetidos.
+- **Los eventos pueden llegar en otro orden.** Compara las fechas del evento o consulta el objeto en la API.
+- **Un evento puede no llegar.** Consulta la API cada cierto tiempo, por ejemplo una vez al día, para encontrar lo que falte. Para gastos, filtra por [`state=approved`](/guides/expense-accounting).
+
+## Reintentos
+
+La entrega la hace [Svix](https://docs.svix.com/retries). Si tu servidor falla, el mismo mensaje se envía hasta 8 veces:
+
+| Intento | Espera desde el intento anterior |
+| --- | --- |
+| 1 | Inmediato |
+| 2 | 5 s |
+| 3 | 5 min |
+| 4 | 30 min |
+| 5 | 2 h |
+| 6 | 5 h |
+| 7 | 10 h |
+| 8 | 10 h |
+
+Un intento falla si tu servidor tarda más de 30 segundos o responde algo distinto de `2xx`. Las redirecciones (`3xx`) también cuentan como falla.
+
+Si todos los envíos a tu dirección fallan durante 5 días, Svix la desactiva. Cuando tu servidor vuelva a funcionar, escribe a soporte para activarla de nuevo.
+
+## A qué filial llega cada evento
+
+| Evento | Filial |
+| --- | --- |
+| `expense.created`, `expense.approved` | La del gasto |
+| `user.created`, `user.updated` | Una sola, aunque el usuario tenga varias: la de su primer grupo activo |
+
+Si el usuario no tiene ninguna filial asignada, el evento no se envía. Para mantener tus usuarios al día en varias filiales, complementa los webhooks con la [lista de usuarios](/reference/users/public-v1-enterprises-users-list).
+
+## Si algo falla
+
+| Qué ves | Causa probable | Qué hacer |
+| --- | --- | --- |
+| No llega nada | La filial no tiene webhooks activos, o tu dirección se desactivó | Escribe a soporte con el `id` de la filial |
+| La firma nunca es válida | Verificas un cuerpo que tu framework ya convirtió | Usa el [cuerpo sin procesar](/webhooks/verify-signature#errores-comunes) |
+| El mismo evento llega varias veces | Tu servidor tarda más de 30 segundos, o no responde `2xx` | Guarda, responde y procesa después |
+| Tu servidor responde `403` | La protección CSRF de tu framework bloquea el `POST` | Desactívala solo para esta ruta |

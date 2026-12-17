@@ -1,0 +1,217 @@
+---
+title: "Abrir, cerrar y liquidar fondos"
+sidebarTitle: "Fondos"
+description: "Registra la entrega del dinero, sigue el saldo y liquida el fondo desde tu ERP."
+---
+
+Al terminar, tu ERP registrará en Xpendit cuándo se entrega el dinero de un fondo y cuándo se cuadra, y podrá leer cada movimiento del saldo.
+
+## Antes de empezar
+
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/get-started/quickstart).
+- El `id` del administrador en cuyo nombre actúas (`admin_user_id`). Búscalo en la [lista de usuarios](/reference/users/public-v1-enterprises-users-list). Para liquidar, debe tener permiso de liquidar fondos.
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  pending_approval --> pending
+  pending_approval --> rejected
+  pending --> open: API
+  open --> closed: API
+  closed --> pending_settlement: automático
+  pending_settlement --> settled: API
+```
+
+- **Abrir** un fondo registra la entrega del dinero.
+- **Cerrar** un fondo impide que reciba más gastos.
+- **Liquidar** un fondo cuadra el saldo que queda y lo deja en cero.
+
+## Pasos
+
+Los ejemplos de Python comparten este inicio:
+
+```python
+import os
+import requests
+
+FUNDS = (
+    f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+    f"/subsidiaries/{os.environ['SUBSIDIARY_ID']}/funds/"
+)
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+```
+
+<Steps>
+  <Step title="Busca los fondos por entregar">
+    Un fondo `pending` está aprobado y espera el dinero:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/funds/?status=pending&expand=responsible_user,cost_center" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    response = session.get(
+        FUNDS,
+        params={"status": "pending", "expand": "responsible_user,cost_center"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    funds = response.json()["results"]
+    ```
+    </CodeGroup>
+
+    Estos son los campos más útiles de cada fondo:
+
+    ```json
+    {
+      "id": "7e1f2031-eeee-4708-a90a-ccddeeff0011",
+      "fund_number": 18,
+      "internal_id": "FND-2027-018",
+      "description": "Fondo fijo Operaciones",
+      "fund_type": "recurrent",
+      "status": "pending",
+      "initial_amount": 2000000,
+      "current_amount": 0,
+      "currency": "CLP",
+      "start_date": "2027-01-01",
+      "end_date": "2027-03-31"
+    }
+    ```
+  </Step>
+  <Step title="Abre el fondo">
+    Después de transferir el dinero, ábrelo. Su saldo pasa a ser `initial_amount`:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/funds/$FUND_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "status": "open",
+        "payment_date": "2027-01-04",
+        "payment_method": "transfer",
+        "admin_user_id": "a1b2c3d4-1111-4a2b-8c3d-9e0f11223344"
+      }'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{FUNDS}{fund_id}/",
+        json={
+            "status": "open",
+            "payment_date": "2027-01-04",
+            "payment_method": "transfer",
+            "admin_user_id": admin_user_id,
+        },
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    `payment_date` no puede ser una fecha futura en UTC. `payment_method` puede ser `transfer` o `cash`.
+  </Step>
+  <Step title="Lee sus gastos y movimientos">
+    Los gastos rendidos al fondo se listan con `expenses/?fund_id={fondo}`. Contabilízalos y págalos como [cualquier otro gasto](/guides/expense-accounting).
+
+    Para ver cada cambio del saldo, lista los movimientos. El más nuevo va primero:
+
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/funds/$FUND_ID/movements/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    En cada movimiento, `amount` es el cambio y `fund_amount` es el saldo que quedó.
+  </Step>
+  <Step title="Cierra el fondo">
+    ```json
+    { "status": "closed" }
+    ```
+
+    Cuando todos sus gastos están pagados o rechazados, el fondo pasa solo a `pending_settlement`. Si el saldo ya es cero, pasa directamente a `settled`.
+  </Step>
+  <Step title="Liquida el saldo">
+    Envía `expected_amount` con el saldo que leíste en `current_amount`. Si cambió entretanto, la API rechaza la liquidación y evitas cuadrar con un dato antiguo.
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/funds/$FUND_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "status": "settled",
+        "payment_date": "2027-04-02",
+        "payment_method": "transfer",
+        "admin_user_id": "a1b2c3d4-1111-4a2b-8c3d-9e0f11223344",
+        "payment_reference": "TRX-9001",
+        "expected_amount": 154010
+      }'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{FUNDS}{fund_id}/",
+        json={
+            "status": "settled",
+            "payment_date": "2027-04-02",
+            "payment_method": "transfer",
+            "admin_user_id": admin_user_id,
+            "payment_reference": "TRX-9001",
+            "expected_amount": fund["current_amount"],
+        },
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    El saldo queda en cero y se crea un movimiento `fund_settlement_added`. Es la línea que necesitas para cuadrar el fondo en tu ERP.
+  </Step>
+</Steps>
+
+<Warning>
+  Una liquidación no se deshace por API, y después ya no puedes deshacer el pago de los gastos de ese fondo.
+</Warning>
+
+## Tipos de movimiento
+
+| Tipo | Qué pasó |
+| --- | --- |
+| `deposit_added` | Entró dinero al fondo |
+| `expense_added`, `expense_approved`, `expense_modified`, `expense_rejected`, `expense_deleted` | Cambió un gasto del fondo |
+| `expense_payment_reverted` | Se deshizo el pago de un gasto |
+| `fund_settlement_added` | Se liquidó el fondo |
+| `leaf_deposit_added`, `leaf_settlement_added` | Se entregó dinero a un subfondo, o se liquidó |
+
+Un subfondo es un fondo que sale de otro. En la API, `root` es el fondo principal y `leaves` son sus subfondos.
+
+## Si algo falla
+
+Este endpoint responde `400` ante cualquier problema, también si el fondo no existe. El mensaje llega en `error`.
+
+| Mensaje | Causa | Qué hacer |
+| --- | --- | --- |
+| `Cannot transition from '...' to '...'. Allowed source statuses: ...` | El fondo no está en un estado que permita el cambio | Lee el fondo y revisa `status` |
+| `Missing required fields: ...` | Faltan campos para ese estado | Agrega los que indica el mensaje |
+| `The payment date cannot be in the future.` | La fecha es futura en UTC | Usa la fecha de hoy en UTC o una anterior |
+| Código `fund_end_date_passed` | La fecha de término del fondo ya pasó | Cambia la fecha en la plataforma y vuelve a intentarlo |
+| `expected_amount ... does not match the fund current_amount ...` | El saldo cambió desde que lo leíste | Lee el fondo otra vez y revisa la diferencia |
+| `The admin_user_id does not have permission to settle funds.` | Ese administrador no puede liquidar | Usa otro o dale el permiso en la plataforma |
+
+## Qué no se puede hacer por API
+
+- Crear, aprobar o rechazar fondos.
+- Cambiar el monto o las fechas de un fondo. Solo `description` e `internal_id`.
+- Deshacer una liquidación.
+
+## Endpoints usados
+
+- [Listar fondos](/reference/funds/public-v1-enterprises-subsidiaries-funds-list)
+- [Obtener un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-retrieve)
+- [Actualizar un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-partial-update)
+- [Listar movimientos de un fondo](/reference/funds/public-v1-enterprises-subsidiaries-funds-movements-list)
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

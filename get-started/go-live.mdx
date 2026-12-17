@@ -1,0 +1,76 @@
+---
+title: "Probar y salir a producción"
+description: "Cómo probar en una filial de pruebas y qué revisar antes de activar tu integración."
+---
+
+## Cómo probar
+
+Prueba en una **filial de pruebas**: una filial de tu empresa que solo usas para probar.
+
+<Warning>
+  La filial de pruebas está en el ambiente de producción, dentro de tu empresa. Tu API key también da acceso a las filiales reales: revisa el `id` de la filial antes de cada escritura.
+</Warning>
+
+<Steps>
+  <Step title="Pide la filial de pruebas">
+    Escribe a [soporte@xpendit.com](mailto:soporte@xpendit.com) antes de empezar. Si vas a usar webhooks, pídelos también para esa filial.
+  </Step>
+  <Step title="Usa su id">
+    Guárdalo en `SUBSIDIARY_ID`. La URL base y la API key son las mismas que usarás con tu filial real.
+
+    ```bash
+    export SUBSIDIARY_ID="f6a7b8c9-6666-4f70-9182-445566778899"
+    ```
+  </Step>
+  <Step title="Crea los datos que necesites">
+    Crea gastos y fondos en la plataforma, dentro de esa filial. La API no los crea.
+  </Step>
+  <Step title="Cambia a tu filial real">
+    Cuando todo funcione, reemplaza `SUBSIDIARY_ID` por el `id` de la filial real.
+  </Step>
+</Steps>
+
+### Qué queda separado y qué no
+
+| Datos | ¿Separados por filial? |
+| --- | --- |
+| Gastos, fondos, viáticos y viajes | Sí |
+| Centros de costo y categorías | Sí, pero cambiar un nombre también puede cambiarlo en otras filiales que tengan uno con el mismo nombre. En las pruebas, usa nombres que no existan en tus filiales reales |
+| Usuarios | No. Son de toda la empresa: si editas o desactivas a una persona, el cambio es real |
+| Grupos | No. Son de toda la empresa |
+| Tarjetas, períodos y movimientos | No. Son de toda la empresa: compensar un movimiento es un cambio real |
+| Webhooks | Sí, se activan por filial. Los eventos de usuarios tienen [una regla propia](/webhooks/receive#a-qué-filial-llega-cada-evento) |
+
+Para probar con usuarios, crea usuarios nuevos y asígnalos solo a la filial de pruebas. No edites a personas reales.
+
+### Qué puedes deshacer
+
+Los `GET` no cambian nada, así que empieza por ellos. Antes de escribir, revisa qué tiene vuelta atrás:
+
+| Cambio por API | ¿Se deshace por API? |
+| --- | --- |
+| Contabilizar o pagar un gasto | Sí, con el [estado anterior](/guides/expense-accounting#deshacer-un-cambio). Excepto si el gasto es de un fondo ya liquidado |
+| Contabilizar o pagar un viático | No |
+| Marcar un movimiento como compensado | No |
+| Liquidar un fondo | No |
+| Crear un usuario, un grupo, un centro de costo o una categoría | No se borran, pero puedes desactivarlos |
+
+## Lista antes de salir
+
+**API**
+
+- [ ] `SUBSIDIARY_ID` es el de la filial real, no el de la filial de pruebas.
+- [ ] La API key está en un gestor de secretos, no en el código.
+- [ ] Recorres todas las páginas de una lista antes de empezar a escribir.
+- [ ] Guardas el `id` de Xpendit junto a tu registro.
+- [ ] Distingues los errores que no se repiten (`400`, `403`, `404`, `409`) de los que sí (`5xx` y fallos de red).
+- [ ] Antes de repetir una escritura, [compruebas si ya se hizo](/api-basics/retries).
+- [ ] Guardas la respuesta completa de cada error, sin la API key.
+- [ ] Tu código acepta campos nuevos y estados que no conoce.
+
+**Webhooks**
+
+- [ ] [Verificas la firma](/webhooks/verify-signature) con el cuerpo sin procesar.
+- [ ] Descartas los repetidos con `svix-id`.
+- [ ] Respondes antes de procesar.
+- [ ] Tienes una consulta periódica de respaldo, por si un aviso no llega.

@@ -1,0 +1,189 @@
+---
+title: "Conciliar tarjetas con tu ERP"
+sidebarTitle: "Conciliar tarjetas"
+description: "Lee los movimientos de las tarjetas, regístralos en tu ERP y márcalos como procesados."
+---
+
+Al terminar, cada movimiento de tarjeta quedará registrado una sola vez en tu ERP, junto a los gastos que lo justifican.
+
+## Antes de empezar
+
+- Una API key y el `id` de tu empresa. [Cómo obtenerlos](/get-started/quickstart).
+- Las tarjetas ya configuradas en Xpendit. No se crean por API.
+
+<Warning>
+  Las tarjetas son de toda la empresa, también cuando pruebas con una filial de pruebas. Marcar un movimiento como compensado no se puede deshacer por API.
+</Warning>
+
+## Cómo se organizan los datos
+
+Una tarjeta tiene períodos de facturación, y cada período tiene movimientos. Las personas rinden gastos, y Xpendit los une con los movimientos. Esa unión es la **conciliación**.
+
+```mermaid
+flowchart LR
+  T[Tarjeta] --> P[Período] --> M[Movimiento]
+  M --- C{{Conciliación}} --- G[Gasto]
+```
+
+| Tipo de movimiento (`type`) | Qué es |
+| --- | --- |
+| `expense` | Una compra |
+| `payment` | Un pago a la tarjeta |
+| `extra_fee` | Un cargo del banco |
+| `associated_fee` | Un cargo asociado a una transacción |
+
+## Pasos
+
+Los ejemplos de Python comparten este inicio:
+
+```python
+import os
+import requests
+
+CARDS = f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}/corporate-cards/"
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+```
+
+<Steps>
+  <Step title="Lista las tarjetas">
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/corporate-cards/?expand=user,bank" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    response = session.get(CARDS, params={"expand": "user,bank"}, timeout=60)
+    response.raise_for_status()
+    cards = response.json()["results"]
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Busca los períodos">
+    Lista los períodos de cada tarjeta. Los montos en moneda nacional e internacional van en períodos distintos: `is_national` los distingue.
+
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/corporate-cards/$CARD_ID/billing-periods/?is_national=true" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    | Estado (`status`) | Qué significa |
+    | --- | --- |
+    | `current` | Es el período en curso. Aún pueden llegar movimientos |
+    | `pending` | Todavía no se puede comprobar si cuadra |
+    | `matching` | Cuadra |
+    | `not_matching` | No cuadra |
+  </Step>
+  <Step title="Trae los movimientos que faltan">
+    Pide solo los que tu contabilidad no ha procesado y que ya están conciliados con gastos:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/corporate-cards/$CARD_ID/billing-periods/$PERIOD_ID/movements/?compensation_status=pending&reconciled=true&expand=reconciliation" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    response = session.get(
+        f"{CARDS}{card_id}/billing-periods/{period_id}/movements/",
+        params={"compensation_status": "pending", "reconciled": "true", "expand": "reconciliation"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    movements = response.json()["results"]
+    ```
+    </CodeGroup>
+
+    Dentro de `reconciliation.reconciliations` está cada gasto que justifica el movimiento:
+
+    ```json
+    {
+      "id": "5cfd0e1f-cccc-45d6-b7e8-aabbccddeeff",
+      "description": "RESTAURANTE LOS ROBLES",
+      "type": "expense",
+      "transaction_date": "2027-01-15",
+      "amount": { "amount": 45990, "currency": "CLP" },
+      "compensation_status": "pending",
+      "reconciliation": {
+        "is_partial": false,
+        "reconciliations": [
+          { "expense": "6d0e1f20-dddd-46e7-88f9-bbccddeeff00" }
+        ]
+      }
+    }
+    ```
+
+    Los pagos y los cargos del banco no tienen un gasto que los justifique. Tráelos aparte, con `type=payment`, `type=extra_fee` o `type=associated_fee` y sin `reconciled`.
+
+    Termina de recorrer [todas las páginas](/api-basics/pagination-and-filters#paginación) antes de marcar movimientos.
+  </Step>
+  <Step title="Regístralos en tu ERP y márcalos">
+    Guarda el `id` del movimiento junto al asiento. Luego márcalo como `compensated`, para que no vuelva a aparecer en la próxima ejecución:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X PATCH "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/corporate-cards/$CARD_ID/billing-periods/$PERIOD_ID/movements/$MOVEMENT_ID/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"compensation_status": "compensated", "accounted_id": "ASIENTO-2051", "accounted_at": "2027-01-31"}'
+    ```
+
+    ```python Python
+    response = session.patch(
+        f"{CARDS}{card_id}/billing-periods/{period_id}/movements/{movement_id}/",
+        json={"compensation_status": "compensated", "accounted_id": "ASIENTO-2051", "accounted_at": "2027-01-31"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    ```
+    </CodeGroup>
+
+    `accounted_id` y `accounted_at` son opcionales. Si omites la fecha, se usa la actual.
+  </Step>
+</Steps>
+
+<Note>
+  Compensar un movimiento no contabiliza sus gastos. Son dos cambios separados: para los gastos, sigue la guía [Contabilizar gastos](/guides/expense-accounting).
+</Note>
+
+## Lee los gastos con los datos de su tarjeta
+
+La lista de gastos de una filial no dice con qué tarjeta se pagaron. Para saberlo, lista los gastos de un período:
+
+```text
+/corporate-cards/{tarjeta}/billing-periods/{período}/expenses/?expand=card,billing_period,reconciliation
+```
+
+Acepta los mismos [filtros](/api-basics/pagination-and-filters#filtros-de-gastos) que la lista de gastos de una filial.
+
+## Deuda internacional traspasada
+
+Algunos bancos traspasan la deuda en moneda extranjera al período nacional. En ese caso, el período trae `has_debt_transfer: true`.
+
+Consulta `billing-periods/{id}/debt/` para ver el movimiento del traspaso, la tasa de conversión (`conversion_rate`) y los movimientos internacionales de origen. Si el período no tiene un traspaso, responde `404`.
+
+## Si algo falla
+
+| Mensaje | Causa | Qué hacer |
+| --- | --- | --- |
+| `Movement is already in 'compensated' compensation status.` | Ya estaba marcado | Si estás reintentando, dalo por hecho |
+| `This field is required when accounted_id or accounted_at is sent.` | Falta `compensation_status` | Envíalo en la misma solicitud |
+| `No debt movement found` | El período no tiene deuda traspasada (`404`) | Consulta este endpoint solo si `has_debt_transfer` es `true` |
+
+## Qué no se puede hacer por API
+
+- Crear o editar tarjetas, períodos o movimientos.
+- Conciliar un gasto con un movimiento.
+- Devolver un movimiento de `compensated` a `pending`.
+
+## Endpoints usados
+
+- [Listar tarjetas](/reference/cards/public-v1-enterprises-corporate-cards-list)
+- [Listar períodos](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-list)
+- [Listar movimientos](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-list)
+- [Compensar un movimiento](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-partial-update)
+- [Listar gastos de un período](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-expenses-list)
+- [Obtener la deuda traspasada](/reference/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-debt-retrieve)
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).
