@@ -25,14 +25,14 @@
               { "group": "Empezar", "pages": ["index", "empezar/inicio-rapido", "empezar/autenticacion", "empezar/conceptos", "empezar/salir-a-produccion"] },
               { "group": "Reglas de la API", "pages": ["reglas/paginacion-y-filtros", "reglas/errores", "reglas/reintentos", "reglas/versiones"] },
               { "group": "Casos de uso", "pages": ["guias/contabilizar-gastos", "guias/sincronizar-usuarios", "guias/conciliar-tarjetas", "guias/fondos", "guias/viaticos-y-viajes"] },
-              { "group": "Webhooks", "pages": ["webhooks/recibir", "webhooks/verificar-firma", "webhooks/eventos"] },
-              { "group": "Novedades", "pages": ["novedades"] }
+              { "group": "Webhooks", "pages": ["webhooks/recibir", "webhooks/verificar-firma", "webhooks/eventos"] }
             ]
           },
           {
             "tab": "Referencia de API",
             "openapi": { "source": "api/openapi.json", "directory": "referencia", "slug": "operationId", "overlays": ["api/overlay-es.json"] }
-          }
+          },
+          { "tab": "Novedades", "pages": ["novedades"] }
         ]
       }
     ]

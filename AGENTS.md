@@ -37,7 +37,7 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 - Spanish titles, descriptions and group names live in `api/overlay-es.json`. The sync fails if an endpoint has no title or description.
 - The sync warns when an English description changed: review the Spanish one.
 - Endpoints that are not for general use are dropped by `HIDDEN_TAG` in `scripts/sync-openapi.py`, so they are not in `api/openapi.json` either.
-- Every spec change that an integrator can notice adds an entry to `novedades.mdx`, dated with the release.
+- Every spec change that an integrator can notice adds an entry to `novedades.mdx`, dated with the release. Give it a short title in `description`, a `D mmm AAAA` label, a "Nuevo" or "Cambió" badge per block, and `rss` with the release date (the feed uses the commit date otherwise).
 - URLs are `/referencia/<tag>/<operationId>`, with dashes. If a tag or `operationId` is renamed, add the old URL to `redirects` in `docs.json`.
 - The `/reference/...` redirects keep the links of the previous site working. Do not delete them.
 
