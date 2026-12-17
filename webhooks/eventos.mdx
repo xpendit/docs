@@ -1,0 +1,352 @@
+---
+title: "Eventos"
+description: "Qué eventos existen, cuándo se envían y qué trae cada uno."
+---
+
+| Evento | Se envía cuando | Trae `idempotency_key` |
+| --- | --- | --- |
+| [`expense.created`](#expense-created) | Se crea un gasto | No |
+| [`expense.approved`](#expense-approved) | Un gasto recibe la última aprobación que necesitaba | Sí |
+| [`user.created`](#user-created) | Se crea un usuario | Sí |
+| [`user.updated`](#user-updated) | Cambian los datos de un usuario | Sí |
+
+No hay eventos para gastos rechazados, contabilizados o pagados, ni para fondos, viáticos, tarjetas o viajes. Para esos datos, consulta la API.
+
+<Note>
+  Para descartar repetidos, usa el encabezado `svix-id`: funciona con todos los eventos.
+</Note>
+
+## Cómo leer los datos
+
+- **Montos y tasas:** llegan como texto, por ejemplo `"45990"`. Conviértelos a un número decimal, no a uno de punto flotante.
+- **Fechas:** llegan en ISO 8601, en UTC y con `+00:00`.
+- **Campos nuevos:** pueden aparecer. Ignora los que no conozcas.
+
+En las tablas, "¿Puede ser nulo?" indica si el campo puede llegar como `null`.
+
+## `expense.created`
+
+Se envía al crear un gasto desde la web, la app móvil o WhatsApp. El gasto puede estar todavía en `draft` o en `pending`: no lo contabilices con este evento.
+
+<Accordion title="Ver el ejemplo completo">
+```json
+{
+  "event_type": "expense.created",
+  "id": "6d0e1f20-dddd-46e7-88f9-bbccddeeff00",
+  "description": "Almuerzo con cliente",
+  "expense_type": "reimbursement",
+  "currency": "CLP",
+  "amount": "45990",
+  "usd_amount": "52.3",
+  "state": "pending",
+  "date": "2027-01-15T00:00:00+00:00",
+  "expense_number": 842,
+  "content_type": "invoicedata",
+  "additional_questions": [
+    {
+      "id": "a1b2c3d4-1111-4a2b-8c3d-445566778899",
+      "title": "Proyecto",
+      "question": "¿A qué proyecto se imputa el gasto?",
+      "answer": "Proyecto Norte"
+    }
+  ],
+  "cost_center": {
+    "id": "c3647586-3d3d-4c5d-9e5f-112233445566",
+    "name": "Ventas",
+    "internal_id": "CC-100"
+  },
+  "category": {
+    "id": "d4758697-4e4e-4d6e-8f60-223344556677",
+    "name": "Alimentación",
+    "internal_id": "CTA-5201"
+  },
+  "enterprise": {
+    "id": "e5f6a7b8-5555-4e6f-8071-334455667788",
+    "name": "Comercial Andes",
+    "internal_id": "CA-001",
+    "identifier": "76.543.210-K"
+  },
+  "subsidiary": {
+    "id": "f6a7b8c9-6666-4f70-9182-445566778899",
+    "name": "Comercial Andes Santiago",
+    "internal_id": "FIL-01"
+  },
+  "user": {
+    "id": "b2c3d4e5-2222-4b3c-9d4e-0f1122334455",
+    "first_name": "Juan",
+    "last_name": "Pérez",
+    "phone": "56987654321",
+    "email": "juan.perez@example.com",
+    "internal_id": "EMP-118",
+    "government_id": "9.876.543-2"
+  },
+  "fund": null,
+  "fare": null,
+  "is_active": true,
+  "created_at": "2027-01-15T10:30:00.123456+00:00",
+  "additional_file_url": null,
+  "url": "https://storage.googleapis.com/...",
+  "document_id": "123456",
+  "expense_document_type": "Factura Electrónica",
+  "expense_document_type_country": "CL",
+  "provider": "Restaurante Los Robles SpA",
+  "provider_identifier": "76.111.222-3",
+  "provider_address": "Av. Principal 123, Santiago",
+  "provider_business_line": "Restaurantes",
+  "branch_address": null,
+  "payment_method": null,
+  "net_amount": "38647",
+  "tax_amount": "7343",
+  "tax_rate": "0.19",
+  "authorization_number": null,
+  "subsidiary_currency": "CLP",
+  "subsidiary_expense_amount": "45990"
+}
+```
+</Accordion>
+
+| Campo | Tipo | ¿Puede ser nulo? |
+| --- | --- | --- |
+| `event_type` | `expense.created` | No |
+| `id` | UUID del gasto | No |
+| `description` | texto | No |
+| `expense_type` | texto: `reimbursement`, `corporate_card`, `recurrent_fund`, `one_time_fund` u `other` | No |
+| `currency` | texto | No |
+| `amount`, `usd_amount` | número en texto | No |
+| `state` | texto. [Estados](/empezar/conceptos#estados-de-un-gasto) | No |
+| `date` | fecha del comprobante | No |
+| `expense_number` | entero | Sí |
+| `content_type` | texto: `invoicedata` si es un documento, `kmexpensedata` si es kilometraje | No |
+| `additional_questions` | [lista](#additional_questions) | No. Puede estar vacía |
+| `cost_center`, `category`, `enterprise`, `subsidiary` | [objeto](#cost_center-category-enterprise-y-subsidiary) | No |
+| `user` | [usuario](#user-y-approved_by) | No |
+| `fund` | [objeto](#fund) | Sí. Solo si se rindió a un fondo |
+| `fare` | [objeto](#fare) | Sí. Solo en gastos de kilometraje |
+| `is_active` | booleano | No |
+| `created_at` | fecha de creación | No |
+| `url` | enlace al comprobante. Vence a los 7 días | Sí |
+| `additional_file_url` | enlace al documento adicional. Vence a los 7 días | Sí |
+| `document_id` | texto: número o folio del documento | Sí |
+| `expense_document_type`, `expense_document_type_country` | texto | Sí |
+| `provider`, `provider_identifier`, `provider_address`, `provider_business_line`, `branch_address` | texto | Sí |
+| `payment_method` | texto | Sí |
+| `net_amount`, `tax_amount`, `tax_rate` | número en texto | Sí |
+| `authorization_number` | texto. Solo en facturas de Ecuador | Sí |
+| `subsidiary_currency` | texto: moneda principal de la filial | Sí |
+| `subsidiary_expense_amount` | número en texto: el monto en esa moneda | Sí |
+
+## `expense.approved`
+
+Se envía cuando el gasto queda aprobado del todo. Las aprobaciones intermedias no generan eventos.
+
+El `id` del gasto llega en `expense_id`, no en `id`.
+
+<Accordion title="Ver el ejemplo completo">
+```json
+{
+  "event_type": "expense.approved",
+  "payload_version": "1.0",
+  "expense_id": "6d0e1f20-dddd-46e7-88f9-bbccddeeff00",
+  "description": "Almuerzo con cliente",
+  "expense_type": "reimbursement",
+  "currency": "CLP",
+  "amount": "45990",
+  "usd_amount": "52.3",
+  "state": "approved",
+  "date": "2027-01-15T00:00:00+00:00",
+  "expense_number": 842,
+  "content_type": "invoicedata",
+  "additional_questions": [
+    {
+      "id": "a1b2c3d4-1111-4a2b-8c3d-445566778899",
+      "title": "Proyecto",
+      "question": "¿A qué proyecto se imputa el gasto?",
+      "answer": "Proyecto Norte"
+    }
+  ],
+  "cost_center": {
+    "id": "c3647586-3d3d-4c5d-9e5f-112233445566",
+    "name": "Ventas",
+    "internal_id": "CC-100"
+  },
+  "category": {
+    "id": "d4758697-4e4e-4d6e-8f60-223344556677",
+    "name": "Alimentación",
+    "internal_id": "CTA-5201"
+  },
+  "enterprise": {
+    "id": "e5f6a7b8-5555-4e6f-8071-334455667788",
+    "name": "Comercial Andes",
+    "internal_id": "CA-001",
+    "identifier": "76.543.210-K"
+  },
+  "subsidiary": {
+    "id": "f6a7b8c9-6666-4f70-9182-445566778899",
+    "name": "Comercial Andes Santiago",
+    "internal_id": "FIL-01"
+  },
+  "user": {
+    "id": "b2c3d4e5-2222-4b3c-9d4e-0f1122334455",
+    "first_name": "Juan",
+    "last_name": "Pérez",
+    "phone": "56987654321",
+    "email": "juan.perez@example.com",
+    "internal_id": "EMP-118",
+    "government_id": "9.876.543-2"
+  },
+  "fund": null,
+  "fare": null,
+  "is_active": true,
+  "created_at": "2027-01-15T10:30:00.123456+00:00",
+  "additional_file_url": null,
+  "url": "https://storage.googleapis.com/...",
+  "document_id": "123456",
+  "expense_document_type": "Factura Electrónica",
+  "expense_document_type_country": "CL",
+  "provider": "Restaurante Los Robles SpA",
+  "provider_identifier": "76.111.222-3",
+  "provider_address": "Av. Principal 123, Santiago",
+  "provider_business_line": "Restaurantes",
+  "branch_address": null,
+  "payment_method": null,
+  "net_amount": "38647",
+  "tax_amount": "7343",
+  "tax_rate": "0.19",
+  "authorization_number": null,
+  "subsidiary_currency": "CLP",
+  "subsidiary_expense_amount": "45990",
+  "approved_by": [
+    {
+      "id": "a1b2c3d4-1111-4a2b-8c3d-9e0f11223344",
+      "first_name": "María",
+      "last_name": "González",
+      "phone": "56912345678",
+      "email": "maria.gonzalez@example.com",
+      "internal_id": "EMP-204",
+      "government_id": "12.345.678-9",
+      "approved_at": "2027-01-16T14:30:00.654321+00:00"
+    }
+  ],
+  "final_approval_timestamp": "2027-01-16T14:30:00.654321+00:00",
+  "subsidiary_id": "f6a7b8c9-6666-4f70-9182-445566778899",
+  "idempotency_key": "expense.approved:6d0e1f20-dddd-46e7-88f9-bbccddeeff00:2027-01-16T14:30:00.654321+00:00"
+}
+```
+</Accordion>
+
+Trae todos los campos de `expense.created`, excepto `id`, y además:
+
+| Campo | Tipo | ¿Puede ser nulo? |
+| --- | --- | --- |
+| `event_type` | `expense.approved` | No |
+| `payload_version` | texto | No |
+| `expense_id` | UUID del gasto | No |
+| `approved_by` | [lista de usuarios](#user-y-approved_by) | No. Puede estar vacía, por ejemplo si aprobó una regla automática |
+| `final_approval_timestamp` | fecha de la última aprobación | No |
+| `subsidiary_id` | UUID de la filial | No |
+| `idempotency_key` | texto | No |
+
+## `user.created`
+
+<Accordion title="Ver el ejemplo completo">
+```json
+{
+  "event_type": "user.created",
+  "payload_version": "1.0",
+  "user": {
+    "id": "b2c3d4e5-2222-4b3c-9d4e-0f1122334455",
+    "first_name": "Juan",
+    "last_name": "Pérez",
+    "phone": "56987654321",
+    "email": "juan.perez@example.com",
+    "internal_id": "EMP-118",
+    "government_id": "9.876.543-2"
+  },
+  "subsidiary_id": "f6a7b8c9-6666-4f70-9182-445566778899",
+  "enterprise_id": "e5f6a7b8-5555-4e6f-8071-334455667788",
+  "created_at": "2027-01-15T10:30:00.123456+00:00",
+  "idempotency_key": "user.created:b2c3d4e5-2222-4b3c-9d4e-0f1122334455:1800009000"
+}
+```
+</Accordion>
+
+| Campo | Tipo | ¿Puede ser nulo? |
+| --- | --- | --- |
+| `event_type` | `user.created` | No |
+| `payload_version` | texto | No |
+| `user` | [usuario](#user-y-approved_by) | No |
+| `subsidiary_id`, `enterprise_id` | UUID | No |
+| `created_at` | fecha | No |
+| `idempotency_key` | texto | No |
+
+## `user.updated`
+
+Se envía cuando cambian los datos personales de un usuario. Cambiar solo sus filiales o centros de costo por API no lo envía.
+
+<Accordion title="Ver el ejemplo completo">
+```json
+{
+  "event_type": "user.updated",
+  "payload_version": "1.0",
+  "user": {
+    "id": "b2c3d4e5-2222-4b3c-9d4e-0f1122334455",
+    "first_name": "Juan",
+    "last_name": "Pérez Soto",
+    "phone": "56987654321",
+    "email": "juan.perez@example.com",
+    "internal_id": "EMP-118",
+    "government_id": "9.876.543-2"
+  },
+  "subsidiary_id": "f6a7b8c9-6666-4f70-9182-445566778899",
+  "enterprise_id": "e5f6a7b8-5555-4e6f-8071-334455667788",
+  "changed_fields": [
+    "last_name"
+  ],
+  "updated_by_user_id": "a1b2c3d4-1111-4a2b-8c3d-9e0f11223344",
+  "updated_at": "2027-01-20T15:45:00.123456+00:00",
+  "idempotency_key": "user.updated:b2c3d4e5-2222-4b3c-9d4e-0f1122334455:1800459900"
+}
+```
+</Accordion>
+
+| Campo | Tipo | ¿Puede ser nulo? |
+| --- | --- | --- |
+| `event_type` | `user.updated` | No |
+| `payload_version` | texto | No |
+| `user` | [usuario](#user-y-approved_by), con los datos nuevos | No |
+| `subsidiary_id`, `enterprise_id` | UUID | No |
+| `changed_fields` | lista con los nombres de los campos que cambiaron. Los valores anteriores no se envían | No |
+| `updated_by_user_id` | UUID de quien hizo el cambio | Sí. Es nulo si el cambio se hizo por API |
+| `updated_at` | fecha | No |
+| `idempotency_key` | texto | No |
+
+## Objetos incluidos
+
+### `user` y `approved_by`
+
+| Campo | Tipo |
+| --- | --- |
+| `id` | UUID |
+| `first_name`, `last_name`, `email` | texto |
+| `phone` | texto, con código de país y sin `+`. Por ejemplo, `56987654321` |
+| `internal_id` | texto: el código de la persona en tu sistema |
+| `government_id` | texto: RUT, DNI u otro documento |
+| `approved_at` | fecha. Solo en `approved_by` |
+
+Cualquiera puede llegar como `null`.
+
+### `cost_center`, `category`, `enterprise` y `subsidiary`
+
+Traen `id`, `name` e `internal_id`. Este último puede ser `null`. `enterprise` agrega `identifier`, el identificador tributario de la empresa.
+
+### `fund`
+
+Trae `id`, `description`, `internal_id`, `status` y `fund_number`. Los [estados](/empezar/conceptos#estados-de-un-fondo) son los mismos de la API.
+
+### `fare`
+
+La tarifa por kilómetro. Trae `id`, `name`, `amount` (número en texto), `currency` e `internal_id`.
+
+### `additional_questions`
+
+Las preguntas adicionales que tu empresa configuró para los gastos. Cada una trae `id`, `title`, `question` y `answer`. `answer` es `null` si la persona no respondió.

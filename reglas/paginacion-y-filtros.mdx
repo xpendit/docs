@@ -1,0 +1,94 @@
+---
+title: "Paginación y filtros"
+description: "Recorre listas largas, filtra resultados y trae datos relacionados en una sola llamada."
+---
+
+## Paginación
+
+Las listas entregan 100 resultados por página. Usa `page_size` para cambiar la cantidad, hasta un máximo de 1.000, y `page` para pedir una página.
+
+```json
+{
+  "count": 240,
+  "next": "https://xcore.xpendit.com/public/v1/enterprises/e5f6a7b8-5555-4e6f-8071-334455667788/subsidiaries/?page=2",
+  "previous": null,
+  "results": [],
+  "status": 200,
+  "error": ""
+}
+```
+
+Para recorrer la lista completa, sigue la URL de `next` hasta que sea `null`. Ya incluye tus filtros:
+
+```python
+import os
+import requests
+
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+
+
+def list_all(url, **filters):
+    items = []
+    while url:
+        response = session.get(url, params=filters, timeout=60)
+        response.raise_for_status()
+        page = response.json()
+        items += page["results"]
+        url, filters = page["next"], None
+    return items
+```
+
+<Warning>
+  Termina de recorrer la lista antes de cambiar sus elementos. Si un cambio saca un elemento del filtro, las páginas siguientes se corren y te saltas resultados.
+</Warning>
+
+## Filtros de gastos
+
+Estos filtros funcionan en las listas de gastos de una filial y de un período de tarjeta:
+
+| Parámetro | Qué hace |
+| --- | --- |
+| `state` | Filtra por estado: `draft`, `pending`, `approved`, `rejected`, `accounted` o `paid` |
+| `created_at_from` | Creados desde esa fecha, inclusive (`AAAA-MM-DD`) |
+| `created_at_to` | Creados **antes** de esa fecha. El día indicado no se incluye |
+| `fund_id` | Gastos rendidos a un fondo |
+| `ordering` | `created_at` (del más antiguo al más nuevo) o `-created_at`, que es el valor por defecto |
+
+Por ejemplo, para traer todo enero de 2027:
+
+```text
+?created_at_from=2027-01-01&created_at_to=2027-02-01
+```
+
+<Note>
+  Las fechas de los filtros se cuentan en UTC. El 1 de enero en UTC empieza a las 21:00 del 31 de diciembre en Chile, durante el horario de verano. Si necesitas el día exacto de tu país, pide un día más a cada lado y filtra por `created_at` en tu código.
+</Note>
+
+Una fecha mal escrita o un `ordering` desconocido responden `400`.
+
+No hay un filtro por fecha de modificación. Para saber qué falta procesar, filtra por `state`.
+
+## Filtros por recurso
+
+| Lista | Filtros |
+| --- | --- |
+| [Usuarios](/referencia/users/public-v1-enterprises-users-list) | `email`, `phone`, `status` (`active` o `inactive`), `group` (`id` o `internal_id` del grupo) |
+| [Grupos](/referencia/groups/public-v1-enterprises-groups-list) | `internal_id`, `is_active`, `name`, `subsidiary_id` |
+| [Fondos](/referencia/funds/public-v1-enterprises-subsidiaries-funds-list) | `status` |
+| [Movimientos de un fondo](/referencia/funds/public-v1-enterprises-subsidiaries-funds-movements-list) | `type` |
+| [Viáticos](/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-list) | `state`, `cost_center_id` y `fare_internal_ids`. Los dos últimos aceptan varios valores separados por comas |
+| [Períodos de una tarjeta](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-list) | `status`, `is_national` |
+| [Movimientos de un período](/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-list) | `type`, `reconciled`, `compensation_status` |
+
+Las listas de filiales, tarjetas, centros de costo, categorías y viajes solo aceptan paginación.
+
+## Datos relacionados con `expand`
+
+Por defecto, los objetos relacionados llegan como un `id`, por ejemplo `cost_center_id`. Con `expand` recibes el objeto completo:
+
+```text
+?expand=cost_center,category,user
+```
+
+Cada endpoint de la referencia indica qué opciones acepta y muestra un ejemplo de cada una. Las opciones que no existen se ignoran, sin error. Pide solo las que necesites, para que la respuesta sea más liviana.

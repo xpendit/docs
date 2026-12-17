@@ -1,0 +1,75 @@
+---
+title: "Novedades"
+description: "Cambios de la API y de los webhooks, del más nuevo al más antiguo."
+rss: true
+---
+
+<Update label="15 de diciembre de 2026" tags={["Gastos", "Fondos", "Viáticos"]}>
+  **Nuevo**
+
+  - Los [viáticos](/guias/viaticos-y-viajes) incluyen `trip_number` y `trip_internal_id`, los datos de su viaje.
+  - Cada impuesto en `taxes` de un gasto incluye `code` y `code_name`: su código y su nombre en el catálogo de la autoridad tributaria. Son `null` si el impuesto no tiene código.
+
+  **Cambió**
+
+  - Un fondo `pending` ya no se puede abrir si su fecha de término pasó. La API responde `400` con `"code": "fund_end_date_passed"`. [Qué hacer](/guias/fondos#si-algo-falla).
+</Update>
+
+<Update label="1 de diciembre de 2026" tags={["Categorías"]}>
+  **Nuevo**
+
+  - Las [categorías](/guias/sincronizar-usuarios#centros-de-costo-y-categorías) aceptan `cost_center_ids` al crearlas y al actualizarlas. Indica en qué centros de costo se puede usar cada una.
+</Update>
+
+<Update label="17 de noviembre de 2026" tags={["Viajes", "Viáticos", "Fondos"]}>
+  **Nuevo**
+
+  - Puedes [listar y leer viajes](/guias/viaticos-y-viajes#relaciona-el-viático-con-su-viaje).
+  - Los viáticos incluyen `trip_id`.
+  - Los fondos incluyen `cost_center_id` y aceptan `expand=cost_center`.
+</Update>
+
+<Update label="10 de noviembre de 2026" tags={["Gastos"]}>
+  **Nuevo**
+
+  - Los gastos aceptan `expand=comments`, que agrega los comentarios escritos en el gasto.
+</Update>
+
+<Update label="2 de noviembre de 2026" tags={["Gastos", "Centros de costo", "Categorías"]}>
+  **Nuevo**
+
+  - Las listas de gastos aceptan [`ordering`](/reglas/paginacion-y-filtros#filtros-de-gastos) para ordenar por fecha de creación. Un valor desconocido responde `400`.
+
+  **Cambió**
+
+  - Crear un centro de costo o una categoría con un nombre que ya existe en la filial responde `400`, en el campo `name`.
+</Update>
+
+<Update label="26 de octubre de 2026" tags={["Gastos", "Usuarios"]}>
+  **Nuevo**
+
+  - Puedes [deshacer](/guias/contabilizar-gastos#deshacer-un-cambio) la contabilización o el pago de un gasto, con un `rollback_comment` opcional.
+  - Las listas de gastos aceptan el filtro `fund_id`.
+
+  **Cambió**
+
+  - Desactivar a un usuario con `"allocations": []` también le quita la jefatura. Si lo reactivas, vuelve a enviar `user_manager_id`.
+</Update>
+
+<Update label="13 de octubre de 2026" tags={["Fondos", "Usuarios"]}>
+  **Nuevo**
+
+  - Puedes [liquidar un fondo](/guias/fondos) con `"status": "settled"`.
+
+  **Cambió**
+
+  - Los centros de costo eliminados ya no cuentan para saber si un usuario está activo.
+</Update>
+
+<Update label="5 de octubre de 2026" tags={["Grupos", "Usuarios", "Tarjetas"]}>
+  **Nuevo**
+
+  - Puedes crear y administrar [grupos de usuarios](/guias/sincronizar-usuarios#grupos) y sus miembros.
+  - Los usuarios aceptan el filtro `group` y `expand=groups`.
+  - Cualquier empresa puede [marcar un movimiento de tarjeta](/guias/conciliar-tarjetas) como `compensated`.
+</Update>

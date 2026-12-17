@@ -1,0 +1,166 @@
+---
+title: "Inicio rápido"
+description: "Comprueba tu API key y lista los gastos aprobados de una filial."
+---
+
+## Antes de empezar
+
+Pide a [soporte@xpendit.com](mailto:soporte@xpendit.com):
+
+- Una **API key** de tu empresa.
+- Una **filial de pruebas**, para no tocar los datos de tus filiales reales. [Cómo funciona](/empezar/salir-a-produccion#cómo-probar).
+
+<Warning>
+  La API key da acceso a los datos de toda la empresa. Úsala solo desde tu servidor.
+</Warning>
+
+Los ejemplos de esta página solo leen datos: no cambian nada en tu empresa.
+
+<Steps>
+  <Step title="Guarda tu API key">
+    ```bash
+    export XPENDIT_API_KEY="en_sk_..."
+    ```
+
+    Los ejemplos de Python usan la librería `requests`. Instálala con `pip install requests`.
+  </Step>
+  <Step title="Obtén el id de tu empresa">
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/my-enterprise/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.get(
+        "https://xcore.xpendit.com/public/v1/enterprises/my-enterprise/",
+        headers={"Authorization": f"Api-Key {os.environ['XPENDIT_API_KEY']}"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+    </CodeGroup>
+
+    Si la API key es correcta, recibes los datos de tu empresa:
+
+    ```json
+    {
+      "id": "e5f6a7b8-5555-4e6f-8071-334455667788",
+      "legal_name": "Comercial Andes SpA",
+      "internal_id": "CA-001",
+      "created_at": "2026-03-02T13:20:00Z",
+      "name": "Comercial Andes",
+      "is_active": true,
+      "notifications_enabled": true,
+      "status": 200,
+      "error": ""
+    }
+    ```
+
+    Copia el `id`:
+
+    ```bash
+    export ENTERPRISE_ID="e5f6a7b8-5555-4e6f-8071-334455667788"
+    ```
+
+    <Accordion title="¿Recibiste un 403?">
+      La API no reconoció tu API key:
+
+      ```json
+      {
+        "detail": "Authentication credentials were not provided.",
+        "error": "Forbidden",
+        "status": 403,
+        "exception": "None"
+      }
+      ```
+
+      Casi siempre falta la palabra `Api-Key` o el espacio que va después. [Revisa las otras causas](/empezar/autenticacion#si-recibes-un-403).
+    </Accordion>
+  </Step>
+  <Step title="Elige una filial">
+    Los gastos, los fondos y los centros de costo pertenecen a una filial. Lista las tuyas y busca tu filial de pruebas:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.get(
+        f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}/subsidiaries/",
+        headers={"Authorization": f"Api-Key {os.environ['XPENDIT_API_KEY']}"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    for subsidiary in response.json()["results"]:
+        print(subsidiary["id"], subsidiary["name"])
+    ```
+    </CodeGroup>
+
+    ```json
+    {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "id": "f6a7b8c9-6666-4f70-9182-445566778899",
+          "name": "Comercial Andes Pruebas",
+          "internal_id": "PRUEBAS",
+          "created_at": "2026-03-02T13:25:00Z",
+          "is_active": true
+        }
+      ],
+      "status": 200,
+      "error": ""
+    }
+    ```
+
+    Copia su `id`:
+
+    ```bash
+    export SUBSIDIARY_ID="f6a7b8c9-6666-4f70-9182-445566778899"
+    ```
+  </Step>
+  <Step title="Lista los gastos aprobados">
+    <CodeGroup>
+    ```bash curl wrap
+    curl "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/expenses/?state=approved" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY"
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.get(
+        f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+        f"/subsidiaries/{os.environ['SUBSIDIARY_ID']}/expenses/",
+        headers={"Authorization": f"Api-Key {os.environ['XPENDIT_API_KEY']}"},
+        params={"state": "approved"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    for expense in response.json()["results"]:
+        print(expense["expense_number"], expense["amount"], expense["currency"])
+    ```
+    </CodeGroup>
+
+    Si `results` llega vacío, la filial no tiene gastos aprobados. Prueba sin el filtro `state`.
+  </Step>
+</Steps>
+
+## Qué sigue
+
+- [Conceptos y estados](/empezar/conceptos): qué pertenece a qué y cómo avanza un gasto.
+- [Contabilizar gastos](/guias/contabilizar-gastos): el caso de uso más común, de principio a fin.
+- [Especificación OpenAPI](/api/openapi.json): impórtala en Postman, Insomnia o tu generador de clientes.

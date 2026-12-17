@@ -1,0 +1,235 @@
+---
+title: "Usuarios, grupos y centros de costo"
+description: "Mantén Xpendit al día con tu sistema de RR. HH. y con los códigos de tu ERP."
+---
+
+Al terminar, las altas, los cambios y las bajas de tu sistema de RR. HH. se reflejarán en Xpendit, con los códigos de tu ERP.
+
+## Antes de empezar
+
+- Una API key y el `id` de tu empresa y de tu filial. [Cómo obtenerlos](/empezar/inicio-rapido).
+- Un código propio y estable para cada persona, centro de costo y categoría. Irá en `internal_id`.
+
+<Warning>
+  Los usuarios y los grupos son de toda la empresa, también cuando pruebas con una filial de pruebas. Prueba con personas creadas para eso. [Qué queda separado](/empezar/salir-a-produccion#qué-queda-separado-y-qué-no).
+</Warning>
+
+Sigue este orden, porque cada paso usa los `id` del anterior:
+
+```mermaid
+flowchart LR
+  A[Centros de costo] --> B[Categorías] --> C[Usuarios] --> D[Grupos]
+```
+
+Los ejemplos de Python comparten este inicio:
+
+```python
+import os
+import requests
+
+API = f"https://xcore.xpendit.com/public/v1/enterprises/{os.environ['ENTERPRISE_ID']}"
+SUBSIDIARY_ID = os.environ["SUBSIDIARY_ID"]
+session = requests.Session()
+session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
+```
+
+## Centros de costo y categorías
+
+No hay un filtro por `internal_id`. Lista todos los de la filial, compáralos con los tuyos y decide en tu código qué crear y qué actualizar.
+
+<Steps>
+  <Step title="Crea un centro de costo">
+    Solo `name` es obligatorio:
+
+    <CodeGroup>
+    ```bash curl wrap
+    curl -X POST "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/subsidiaries/$SUBSIDIARY_ID/cost-centers/" \
+      -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"name": "Ventas", "internal_id": "CC-100"}'
+    ```
+
+    ```python Python
+    response = session.post(
+        f"{API}/subsidiaries/{SUBSIDIARY_ID}/cost-centers/",
+        json={"name": "Ventas", "internal_id": "CC-100"},
+        timeout=60,
+    )
+    response.raise_for_status()
+    cost_center_id = response.json()["id"]
+    ```
+    </CodeGroup>
+
+    Para agregar un presupuesto, envía `budget` y `budget_currency` juntos.
+  </Step>
+  <Step title="Crea una categoría">
+    Se hace igual, en `categories`. Con `cost_center_ids` indicas en qué centros de costo se puede usar:
+
+    ```json
+    {
+      "name": "Alimentación",
+      "internal_id": "CTA-5201",
+      "cost_center_ids": ["c3647586-3d3d-4c5d-9e5f-112233445566"]
+    }
+    ```
+
+    Al actualizar una categoría, `cost_center_ids` reemplaza la lista completa. Si no lo envías, la lista no cambia.
+  </Step>
+  <Step title="Actualiza o desactiva">
+    Envía un `PATCH` a `cost-centers/{id}/` o `categories/{id}/` solo con los campos que cambian. Para dar de baja, envía `{"is_active": false}`.
+  </Step>
+</Steps>
+
+<Note>
+  Centros de costo con el mismo nombre en varias filiales pueden compartir un mismo grupo de nombres. En ese caso, cambiar el nombre de uno lo cambia en todas. Lo mismo ocurre con las categorías.
+</Note>
+
+## Usuarios
+
+Un usuario se activa cuando le asignas una filial, y se desactiva cuando le quitas todas. Eso se hace con `allocations`: una lista con sus filiales y, dentro de cada una, sus centros de costo.
+
+### Alta
+
+Envía `email`, `phone` o ambos. El teléfono lleva `+` y el código de país.
+
+<CodeGroup>
+```bash curl wrap
+curl -X POST "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/users/" \
+  -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Juan",
+    "last_name": "Pérez",
+    "email": "juan.perez@example.com",
+    "phone": "+56987654321",
+    "internal_id": "EMP-118",
+    "allocations": [
+      {
+        "subsidiary_id": "f6a7b8c9-6666-4f70-9182-445566778899",
+        "cost_centers": [{ "id": "c3647586-3d3d-4c5d-9e5f-112233445566" }]
+      }
+    ]
+  }'
+```
+
+```python Python
+response = session.post(
+    f"{API}/users/",
+    json={
+        "first_name": "Juan",
+        "last_name": "Pérez",
+        "email": "juan.perez@example.com",
+        "phone": "+56987654321",
+        "internal_id": "EMP-118",
+        "allocations": [
+            {"subsidiary_id": SUBSIDIARY_ID, "cost_centers": [{"id": cost_center_id}]}
+        ],
+    },
+    timeout=60,
+)
+response.raise_for_status()
+user_id = response.json()["id"]
+```
+</CodeGroup>
+
+El usuario se crea con el rol de empleado. Guarda su `id` junto a tu registro.
+
+<Warning>
+  Si omites `cost_centers` o la envías vacía, el usuario queda asignado a **todos** los centros de costo activos de esa filial. Si omites `allocations`, el usuario se crea inactivo.
+</Warning>
+
+Para asignar jefatura, agrega `user_manager_id` dentro de la asignación. Esa persona debe pertenecer a la misma filial.
+
+### Cambio
+
+Envía un `PATCH` a `users/{id}/` solo con los campos que cambian. Si no tienes el `id`, busca al usuario por correo o teléfono:
+
+```bash wrap
+curl -G "https://xcore.xpendit.com/public/v1/enterprises/$ENTERPRISE_ID/users/" \
+  -H "Authorization: Api-Key $XPENDIT_API_KEY" \
+  --data-urlencode "email=juan.perez@example.com"
+```
+
+El filtro `email` distingue mayúsculas de minúsculas. La API devuelve los teléfonos sin `+`.
+
+Si envías `allocations`, ten en cuenta estas reglas:
+
+| Qué envías | Qué pasa |
+| --- | --- |
+| No envías `allocations` | Sus asignaciones no cambian |
+| Una filial con `cost_centers` | Queda solo con esos centros de costo en esa filial |
+| Una filial sin `cost_centers` | Queda con todos los centros de costo activos de esa filial |
+| Solo algunas de sus filiales | Las filiales que no envías no cambian |
+| `"allocations": []` | Se desactiva |
+
+### Baja
+
+No se puede borrar un usuario, pero sí desactivarlo:
+
+```json
+{ "allocations": [] }
+```
+
+El usuario pierde sus centros de costo, sus roles y su jefatura. Su historial se conserva. Si lo reactivas después, vuelve a enviar `user_manager_id`.
+
+## Grupos
+
+Los grupos definen qué puede hacer un conjunto de usuarios y sirven para dirigir automatizaciones, campos adicionales y tarifas de viáticos. Tu empresa necesita tener activados los grupos personalizados; si no, la API responde `403`.
+
+Para crear uno, todos estos campos son obligatorios, excepto `internal_id`:
+
+```json
+{
+  "name": "Equipo Ventas",
+  "internal_id": "GRP-VENTAS",
+  "subsidiary_ids": ["f6a7b8c9-6666-4f70-9182-445566778899"],
+  "currencies": ["CLP"],
+  "allowed_actions": ["submit_expense_by_document", "submit_allowance"],
+  "users": [{ "internal_id": "EMP-118" }]
+}
+```
+
+- `currencies` debe incluir la moneda principal de cada filial.
+- Las acciones son `submit_expense_by_document`, `submit_expense_by_km`, `submit_fund_request`, `submit_allowance` y `request_trip`.
+- Identifica a cada usuario por `id` o por `internal_id`, pero no ambos.
+
+Para cambiar los miembros, usa `groups/{id}/users/`:
+
+| Quieres | Envía |
+| --- | --- |
+| Dejar exactamente esta lista | `PUT` con `{"users": [{"internal_id": "EMP-118"}]}` |
+| Sumar o quitar algunos | `PATCH` con `{"add": [{"internal_id": "EMP-204"}], "remove": [{"internal_id": "EMP-118"}]}` |
+
+El `PUT` se puede repetir sin riesgo, así que es el más simple para una sincronización. Un grupo no puede quedar vacío.
+
+## Entérate de los cambios hechos en la plataforma
+
+Si alguien crea o edita un usuario en Xpendit, los webhooks [`user.created` y `user.updated`](/webhooks/eventos#user-created) te avisan.
+
+## Si algo falla
+
+| Mensaje | Causa | Qué hacer |
+| --- | --- | --- |
+| `Cannot create user without phone or email.` | Faltan ambos datos de contacto | Envía al menos uno |
+| `A user with this email already exists.` | Ese correo ya está en uso en Xpendit, quizás por un usuario desactivado o eliminado | Búscalo por `email` con `status=inactive`. Si no aparece, escribe a soporte |
+| `Phone number must be in E164 format.` | Al teléfono le falta `+` o el código de país | Usa un formato como `+56987654321` |
+| `Manager must belong to the same subsidiary as the allocation.` | La jefatura no pertenece a esa filial | Asígnale primero esa filial a la jefatura |
+| `A cost center with this name already exists in one of its subsidiaries.` | Ya hay uno con ese nombre | Lístalos y actualiza el que existe |
+| `A group must have at least one user.` | El cambio dejaría el grupo vacío | Agrega a alguien o desactiva el grupo |
+| `The group is used by an automation, additional field or allowance fare and cannot be deactivated.` | El grupo está en uso (`409`) | Quita ese uso en la plataforma |
+
+## Qué no se puede hacer por API
+
+- Borrar usuarios, grupos, centros de costo o categorías. Solo desactivarlos.
+- Filtrar usuarios, centros de costo o categorías por `internal_id`.
+- Cambiar las filiales, las monedas o las acciones de un grupo ya creado.
+- Asignar roles de administrador.
+
+## Endpoints usados
+
+- [Crear un centro de costo](/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-create) y [listarlos](/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-list)
+- [Crear una categoría](/referencia/categories/public-v1-enterprises-subsidiaries-categories-create) y [listarlas](/referencia/categories/public-v1-enterprises-subsidiaries-categories-list)
+- [Crear un usuario](/referencia/users/public-v1-enterprises-users-create), [actualizarlo](/referencia/users/public-v1-enterprises-users-partial-update) y [listarlos](/referencia/users/public-v1-enterprises-users-list)
+- [Crear un grupo](/referencia/groups/public-v1-enterprises-groups-create) y [reemplazar sus usuarios](/referencia/groups/public-v1-enterprises-groups-users-update)
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

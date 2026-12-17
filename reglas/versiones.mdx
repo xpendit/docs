@@ -1,0 +1,21 @@
+---
+title: "Versiones y cambios"
+description: "Cómo se numera la API, cómo se marca lo obsoleto y cómo escribir una integración que tolere cambios."
+---
+
+La versión va en la URL: `https://xcore.xpendit.com/public/v1/`. Hoy solo existe `v1`.
+
+## Qué está obsoleto
+
+Los endpoints obsoletos llevan una marca en la referencia. Hoy son los de [reportes de gastos](/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-list): podrían eliminarse en una versión futura. Usa los endpoints de [gastos](/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-list).
+
+## Escribe una integración que tolere cambios
+
+- **Campos nuevos:** ignora los que no conoces, en las respuestas y en los webhooks.
+- **Valores nuevos:** si llega un estado o un tipo desconocido, regístralo y sigue con el resto. No detengas todo el proceso.
+- **Orden:** lee los campos por su nombre, nunca por su posición.
+- **Mensajes:** no compares textos de error. Usa el código HTTP y el estado del objeto.
+
+## Entérate de los cambios
+
+Los cambios de la API y de los webhooks se publican en [Novedades](/novedades).

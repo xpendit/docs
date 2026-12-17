@@ -1,20 +1,70 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Documentación de Xpendit"
+sidebarTitle: "Introducción"
+description: "Conecta Xpendit con tu ERP, tu sistema de RR. HH. o tus herramientas internas."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjetas y viajes. Puedes leer y actualizar esos datos desde tus sistemas de dos formas:
 
-<Check>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Check>
+<Columns cols={2}>
+  <Card title="API" icon="code" href="/empezar/inicio-rapido">
+    Tu servidor consulta y actualiza datos en Xpendit cuando lo necesita.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/webhooks/recibir">
+    Xpendit avisa a tu servidor cuando cambia un gasto o un usuario.
+  </Card>
+</Columns>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Qué puedes hacer
+
+| Si quieres… | Usa | Empieza por |
+| --- | --- | --- |
+| Llevar los gastos aprobados a tu ERP y marcarlos como contabilizados o pagados | API | [Contabilizar gastos](/guias/contabilizar-gastos) |
+| Crear y actualizar usuarios, grupos, centros de costo y categorías | API | [Usuarios, grupos y centros de costo](/guias/sincronizar-usuarios) |
+| Leer tarjetas, períodos y movimientos, y marcar los movimientos ya procesados | API | [Conciliar tarjetas](/guias/conciliar-tarjetas) |
+| Leer, abrir, cerrar y liquidar fondos | API | [Fondos](/guias/fondos) |
+| Contabilizar y pagar viáticos, y leer viajes | API | [Viáticos y viajes](/guias/viaticos-y-viajes) |
+| Recibir un aviso cuando se crea o se aprueba un gasto, o cambia un usuario | Webhooks | [Recibir webhooks](/webhooks/recibir) |
+
+## Datos básicos
+
+| Dato | Valor |
+| --- | --- |
+| URL base | `https://xcore.xpendit.com/public/v1/` |
+| Autenticación | Encabezado `Authorization: Api-Key en_sk_...`. [Ver más](/empezar/autenticacion) |
+| Formato | JSON en las solicitudes y en las respuestas |
+| Listas | 100 resultados por página, hasta 1.000. [Ver más](/reglas/paginacion-y-filtros) |
+| Errores | Código HTTP y un mensaje en inglés. [Ver más](/reglas/errores) |
+| Fechas | ISO 8601, en UTC. [Ver más](/empezar/conceptos#formatos) |
+
+## Primeros pasos
+
+<Columns cols={3}>
+  <Card title="Haz tu primera llamada" icon="rocket" href="/empezar/inicio-rapido">
+    Comprueba tu API key y lista gastos.
+  </Card>
+  <Card title="Entiende el modelo" icon="network" href="/empezar/conceptos">
+    Qué pertenece a qué, y los estados de cada objeto.
+  </Card>
+  <Card title="Revisa la referencia" icon="braces" href="/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-list">
+    Todos los endpoints, con ejemplos.
+  </Card>
+</Columns>
+
+## Si trabajas con un agente de IA
+
+Copia este texto en tu agente para que conozca las reglas de la API:
+
+<Prompt description="Integra la API de Xpendit siguiendo su documentación.">
+Vas a escribir una integración con la API de Xpendit.
+
+- Lee primero el índice de la documentación: `https://docs.xpendit.com/llms.txt`
+- URL base: `https://xcore.xpendit.com/public/v1/`
+- Autenticación: encabezado "Authorization: Api-Key" seguido de la API key, que empieza con en_sk_. Léela de la variable de entorno XPENDIT_API_KEY. Nunca la escribas en el código ni en la URL.
+- Una API key inválida responde 403, no 401.
+- No hay un ambiente separado para probar. Usa el id de una filial de pruebas, que se pide a soporte@xpendit.com, como SUBSIDIARY_ID. Está en producción: los usuarios, los grupos y las tarjetas son los reales de la empresa. Muéstrame cada POST, PUT o PATCH antes de ejecutarlo.
+- No hay claves de idempotencia. Ante un error de red o un 5xx, consulta el recurso antes de repetir.
+- Recorre todas las páginas de una lista siguiendo "next".
+</Prompt>
+
+¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).

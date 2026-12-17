@@ -2,72 +2,132 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "version": 2,
-  "name": "Mintlify Starter Kit",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
+  "name": "Xpendit",
+  "description": "Documentación de la API y los webhooks de Xpendit.",
+  "colors": { "primary": "#134E4A", "light": "#BEF152", "dark": "#71717A" },
   "favicon": "/favicon.svg",
+  "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg" },
+  "appearance": { "default": "light" },
+  "background": { "color": { "light": "#FFFFFF", "dark": "#18181B" } },
+  "fonts": {
+    "heading": { "family": "Uncut Sans", "source": "/fonts/uncut-sans-medium.woff2", "format": "woff2", "weight": 500 },
+    "body": { "family": "Inter" }
+  },
+  "icons": { "library": "lucide" },
   "navigation": {
-    "pages": [
+    "languages": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
+        "language": "es",
+        "tabs": [
+          {
+            "tab": "Guías",
+            "groups": [
+              { "group": "Empezar", "pages": ["index", "empezar/inicio-rapido", "empezar/autenticacion", "empezar/conceptos", "empezar/salir-a-produccion"] },
+              { "group": "Reglas de la API", "pages": ["reglas/paginacion-y-filtros", "reglas/errores", "reglas/reintentos", "reglas/versiones"] },
+              { "group": "Casos de uso", "pages": ["guias/contabilizar-gastos", "guias/sincronizar-usuarios", "guias/conciliar-tarjetas", "guias/fondos", "guias/viaticos-y-viajes"] },
+              { "group": "Webhooks", "pages": ["webhooks/recibir", "webhooks/verificar-firma", "webhooks/eventos"] },
+              { "group": "Novedades", "pages": ["novedades"] }
+            ]
+          },
+          {
+            "tab": "Referencia de API",
+            "openapi": { "source": "api/openapi.json", "directory": "referencia", "slug": "operationId", "overlays": ["api/overlay-es.json"] }
+          }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:support@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+  "api": {
+    "playground": { "display": "simple" },
+    "examples": { "languages": ["curl", "python", "javascript"], "defaults": "required" }
+  },
+  "navbar": {
+    "links": [{ "label": "Soporte", "href": "mailto:soporte@xpendit.com" }],
+    "primary": { "type": "button", "label": "Ir a Xpendit", "href": "https://app.xpendit.com" }
+  },
+  "contextual": { "options": ["copy", "view", "claude", "chatgpt", "download-spec"] },
+  "markdown": {
+    "instructions": [
+      "La URL base es https://xcore.xpendit.com/public/v1/.",
+      "Envía la API key en cada solicitud con el encabezado Authorization: Api-Key en_sk_... Nunca va en la URL ni en un navegador.",
+      "Una API key faltante, inválida o de otra empresa responde 403, no 401.",
+      "Las listas se paginan con page y page_size (100 por defecto, 1000 como máximo). Sigue la URL de next hasta que sea null.",
+      "Los filtros por fecha se interpretan en UTC. No existe un filtro por fecha de modificación.",
+      "No hay un ambiente separado para probar. Soporte (soporte@xpendit.com) crea una filial de pruebas dentro de la empresa, en producción: usa su id en la URL y cámbialo por el de la filial real al salir. Los usuarios, los grupos y las tarjetas no se separan por filial, así que escribir en ellos cambia datos reales.",
+      "La API no acepta claves de idempotencia. Ante un error de red o un 5xx, consulta el recurso antes de repetir la escritura.",
+      "Guíate por el código HTTP de la respuesta. El campo status del cuerpo puede ser el estado del recurso.",
+      "Descarta los webhooks repetidos con el encabezado svix-id."
+    ]
+  },
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "No encontramos esta página",
+      "description": "Puede que haya cambiado de lugar. Vuelve a la [introducción](/) o usa el buscador."
     }
-  }
+  },
+  "redirects": [
+    {"source": "/reference", "destination": "/"},
+    {"source": "/reference/introducción-1", "destination": "/"},
+    {"source": "/reference/autenticación", "destination": "/empezar/autenticacion"},
+    {"source": "/reference/webhooks", "destination": "/webhooks/recibir"},
+    {"source": "/reference/expenses", "destination": "/guias/contabilizar-gastos"},
+    {"source": "/reference/users", "destination": "/guias/sincronizar-usuarios"},
+    {"source": "/reference/allowances-1", "destination": "/guias/viaticos-y-viajes"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_list", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_retrieve", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_partial_update", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_additional_file_content_retrieve", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-additional-file-content-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_file_content_retrieve", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-file-content-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expenses_pdf_retrieve", "destination": "/referencia/expenses/public-v1-enterprises-subsidiaries-expenses-pdf-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_funds_list", "destination": "/referencia/funds/public-v1-enterprises-subsidiaries-funds-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_funds_movements_list", "destination": "/referencia/funds/public-v1-enterprises-subsidiaries-funds-movements-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_funds_movements_retrieve", "destination": "/referencia/funds/public-v1-enterprises-subsidiaries-funds-movements-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_funds_retrieve", "destination": "/referencia/funds/public-v1-enterprises-subsidiaries-funds-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_funds_partial_update", "destination": "/referencia/funds/public-v1-enterprises-subsidiaries-funds-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_allowances_list", "destination": "/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_allowances_retrieve", "destination": "/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_allowances_partial_update", "destination": "/referencia/allowances/public-v1-enterprises-subsidiaries-allowances-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_trips_list", "destination": "/referencia/trips/public-v1-enterprises-subsidiaries-trips-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_trips_retrieve", "destination": "/referencia/trips/public-v1-enterprises-subsidiaries-trips-retrieve"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_list", "destination": "/referencia/cards/public-v1-enterprises-corporate-cards-list"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_retrieve", "destination": "/referencia/cards/public-v1-enterprises-corporate-cards-retrieve"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_list", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-list"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_expenses_list", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-expenses-list"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_expenses_retrieve", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-expenses-retrieve"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_movements_list", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-list"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_movements_retrieve", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-retrieve"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_movements_partial_update", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-movements-partial-update"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_retrieve", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-retrieve"},
+    {"source": "/reference/public_v1_enterprises_corporate_cards_billing_periods_debt_retrieve", "destination": "/referencia/billingperiods/public-v1-enterprises-corporate-cards-billing-periods-debt-retrieve"},
+    {"source": "/reference/public_v1_enterprises_users_list", "destination": "/referencia/users/public-v1-enterprises-users-list"},
+    {"source": "/reference/public_v1_enterprises_users_create", "destination": "/referencia/users/public-v1-enterprises-users-create"},
+    {"source": "/reference/public_v1_enterprises_users_retrieve", "destination": "/referencia/users/public-v1-enterprises-users-retrieve"},
+    {"source": "/reference/public_v1_enterprises_users_partial_update", "destination": "/referencia/users/public-v1-enterprises-users-partial-update"},
+    {"source": "/reference/public_v1_enterprises_groups_list", "destination": "/referencia/groups/public-v1-enterprises-groups-list"},
+    {"source": "/reference/public_v1_enterprises_groups_create", "destination": "/referencia/groups/public-v1-enterprises-groups-create"},
+    {"source": "/reference/public_v1_enterprises_groups_retrieve", "destination": "/referencia/groups/public-v1-enterprises-groups-retrieve"},
+    {"source": "/reference/public_v1_enterprises_groups_partial_update", "destination": "/referencia/groups/public-v1-enterprises-groups-partial-update"},
+    {"source": "/reference/public_v1_enterprises_groups_users_list", "destination": "/referencia/groups/public-v1-enterprises-groups-users-list"},
+    {"source": "/reference/public_v1_enterprises_groups_users_update", "destination": "/referencia/groups/public-v1-enterprises-groups-users-update"},
+    {"source": "/reference/public_v1_enterprises_groups_users_partial_update", "destination": "/referencia/groups/public-v1-enterprises-groups-users-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_cost_centers_list", "destination": "/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_cost_centers_create", "destination": "/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-create"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_cost_centers_retrieve", "destination": "/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_cost_centers_partial_update", "destination": "/referencia/cost-centers/public-v1-enterprises-subsidiaries-cost-centers-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_categories_list", "destination": "/referencia/categories/public-v1-enterprises-subsidiaries-categories-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_categories_create", "destination": "/referencia/categories/public-v1-enterprises-subsidiaries-categories-create"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_categories_retrieve", "destination": "/referencia/categories/public-v1-enterprises-subsidiaries-categories-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_categories_partial_update", "destination": "/referencia/categories/public-v1-enterprises-subsidiaries-categories-partial-update"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_budgets_create", "destination": "/"},
+    {"source": "/reference/public_v1_enterprises_my_enterprise_retrieve", "destination": "/referencia/enterprise/public-v1-enterprises-my-enterprise-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_list", "destination": "/referencia/subsidiaries/public-v1-enterprises-subsidiaries-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_retrieve", "destination": "/referencia/subsidiaries/public-v1-enterprises-subsidiaries-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expense_reports_list", "destination": "/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expense_reports_expenses_list", "destination": "/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-expenses-list"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expense_reports_expenses_retrieve", "destination": "/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-expenses-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expense_reports_retrieve", "destination": "/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-retrieve"},
+    {"source": "/reference/public_v1_enterprises_subsidiaries_expense_reports_partial_update", "destination": "/referencia/expense-reports-deprecated/public-v1-enterprises-subsidiaries-expense-reports-partial-update"}
+  ],
+  "footer": { "socials": { "website": "https://xpendit.com" } }
 }

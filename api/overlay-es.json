@@ -1,0 +1,451 @@
+{
+  "overlay": "1.0.0",
+  "info": {
+    "title": "Textos en español para la referencia",
+    "version": "1.0.0"
+  },
+  "actions": [
+    {
+      "target": "$.tags",
+      "remove": true
+    },
+    {
+      "target": "$",
+      "update": {
+        "tags": [
+          {
+            "name": "Expenses",
+            "x-group": "Gastos"
+          },
+          {
+            "name": "Funds",
+            "x-group": "Fondos"
+          },
+          {
+            "name": "Allowances",
+            "x-group": "Viáticos"
+          },
+          {
+            "name": "Trips",
+            "x-group": "Viajes"
+          },
+          {
+            "name": "Cards",
+            "x-group": "Tarjetas"
+          },
+          {
+            "name": "BillingPeriods",
+            "x-group": "Períodos de facturación"
+          },
+          {
+            "name": "Users",
+            "x-group": "Usuarios"
+          },
+          {
+            "name": "Groups",
+            "x-group": "Grupos"
+          },
+          {
+            "name": "Cost Centers",
+            "x-group": "Centros de costo"
+          },
+          {
+            "name": "Categories",
+            "x-group": "Categorías"
+          },
+          {
+            "name": "Enterprise",
+            "x-group": "Empresa"
+          },
+          {
+            "name": "Subsidiaries",
+            "x-group": "Filiales"
+          },
+          {
+            "name": "Expense Reports (Deprecated)",
+            "description": "**Obsoleto.** Estos endpoints podrían eliminarse en una versión futura. Usa los endpoints de gastos.",
+            "x-group": "Reportes de gastos (obsoleto)"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.components.securitySchemes.ApiKeyAuth",
+      "update": {
+        "description": "Escribe `Api-Key`, un espacio y tu API key completa, que empieza con `en_sk_`. Si envías solo la API key, la respuesta es 403.",
+        "x-default": "Api-Key en_sk_..."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/'].get",
+      "update": {
+        "summary": "Listar tarjetas",
+        "description": "Lista las tarjetas de la empresa.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona titular de la tarjeta, en lugar de `user_id`. |\n| `bank` | El banco de la tarjeta, en lugar de `bank_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/'].get",
+      "update": {
+        "summary": "Listar períodos",
+        "description": "Lista los períodos de facturación de una tarjeta."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/expenses/'].get",
+      "update": {
+        "summary": "Listar gastos del período",
+        "description": "Lista los gastos de un período de facturación. A diferencia de la lista de gastos de una filial, incluye los datos de la tarjeta, el período y la conciliación.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/expenses/{id}/'].get",
+      "update": {
+        "summary": "Obtener un gasto del período",
+        "description": "Obtiene un gasto de un período de facturación.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/movements/'].get",
+      "update": {
+        "summary": "Listar movimientos",
+        "description": "Lista los movimientos de un período de facturación.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `reconciliation` | La conciliación completa, con los gastos que justifican el movimiento, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/movements/{id}/'].get",
+      "update": {
+        "summary": "Obtener un movimiento",
+        "description": "Obtiene un movimiento de una tarjeta.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `reconciliation` | La conciliación completa, con los gastos que justifican el movimiento, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id_billing_period}/movements/{id}/'].patch",
+      "update": {
+        "summary": "Marcar movimiento como compensado",
+        "description": "Marca un movimiento como `compensated`, para que tu contabilidad no lo procese dos veces. Puedes guardar el número y la fecha del asiento en `accounted_id` y `accounted_at`. No se puede deshacer por API. Guía: [Conciliar tarjetas](/guias/conciliar-tarjetas)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id}/'].get",
+      "update": {
+        "summary": "Obtener un período",
+        "description": "Obtiene un período de facturación."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id_card}/billing-periods/{id}/debt/'].get",
+      "update": {
+        "summary": "Obtener la deuda del período",
+        "description": "Obtiene la deuda internacional traspasada a un período nacional: el movimiento del traspaso, la tasa de conversión y los movimientos de origen. Responde `404` si el período no tiene un traspaso.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `movements` | Los movimientos completos del período internacional, en lugar de `movement_ids`. |\n| `international_billing_period` | Un resumen del período internacional, en lugar de `international_billing_period_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/corporate-cards/{id}/'].get",
+      "update": {
+        "summary": "Obtener una tarjeta",
+        "description": "Obtiene una tarjeta.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona titular de la tarjeta, en lugar de `user_id`. |\n| `bank` | El banco de la tarjeta, en lugar de `bank_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/'].get",
+      "update": {
+        "summary": "Listar grupos",
+        "description": "Lista los grupos personalizados de la empresa. No incluye los grupos de roles, como administradores o empleados."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/'].post",
+      "update": {
+        "summary": "Crear un grupo",
+        "description": "Crea un grupo. Necesita al menos una filial, una moneda, una acción permitida y un usuario. Identifica a cada usuario por `id` o por `internal_id`. Guía: [Grupos](/guias/sincronizar-usuarios#grupos)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/{id}/'].get",
+      "update": {
+        "summary": "Obtener un grupo",
+        "description": "Obtiene un grupo."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un grupo",
+        "description": "Cambia `name`, `internal_id`, `description` o `is_active`. Un grupo no se puede borrar, pero sí desactivar. Para cambiar sus miembros, usa los endpoints de usuarios del grupo."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/{id}/users/'].get",
+      "update": {
+        "summary": "Listar usuarios del grupo",
+        "description": "Lista los usuarios activos de un grupo."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/{id}/users/'].put",
+      "update": {
+        "summary": "Reemplazar usuarios del grupo",
+        "description": "Deja el grupo exactamente con los usuarios que envías: agrega los nuevos y quita los que no están en la lista. Puedes repetir la solicitud sin riesgo. El grupo no puede quedar vacío."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/groups/{id}/users/'].patch",
+      "update": {
+        "summary": "Agregar o quitar usuarios del grupo",
+        "description": "Suma o quita usuarios sin enviar la lista completa. Un usuario no puede estar en `add` y en `remove` a la vez, y el grupo no puede quedar vacío."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/'].get",
+      "update": {
+        "summary": "Listar filiales",
+        "description": "Lista las filiales de la empresa."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/allowances/'].get",
+      "update": {
+        "summary": "Listar viáticos",
+        "description": "Lista los viáticos de una filial.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `beneficiary` | La persona que recibe el viático, en lugar de `beneficiary_id`. |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `allowance_segments` | El desglose del viático por tarifa. |\n| `documents` | Los documentos adjuntos, con enlaces temporales de descarga. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/allowances/{id}/'].get",
+      "update": {
+        "summary": "Obtener un viático",
+        "description": "Obtiene un viático.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `beneficiary` | La persona que recibe el viático, en lugar de `beneficiary_id`. |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `allowance_segments` | El desglose del viático por tarifa. |\n| `documents` | Los documentos adjuntos, con enlaces temporales de descarga. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/allowances/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un viático",
+        "description": "Cambia el estado de un viático `approved` o `accounted`:\n\n- `accounted`: con `accounted_id` opcional.\n- `paid`: con `paid_id` y `paid_at` opcionales. Xpendit avisa a la persona que se pagó.\n\nPor API no se puede volver a un estado anterior. Guía: [Viáticos y viajes](/guias/viaticos-y-viajes)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/categories/'].get",
+      "update": {
+        "summary": "Listar categorías",
+        "description": "Lista las categorías de una filial."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/categories/'].post",
+      "update": {
+        "summary": "Crear una categoría",
+        "description": "Crea una categoría en la filial. Si ya existe una con el mismo nombre, responde `400` en el campo `name`."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/categories/{id}/'].get",
+      "update": {
+        "summary": "Obtener una categoría",
+        "description": "Obtiene una categoría."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/categories/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar una categoría",
+        "description": "Cambia `name`, `internal_id`, `is_active` o `cost_center_ids`. La lista `cost_center_ids` reemplaza a la anterior; si la omites, no cambia. Una categoría no se puede borrar, pero sí desactivar."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/cost-centers/'].get",
+      "update": {
+        "summary": "Listar centros de costo",
+        "description": "Lista los centros de costo de una filial."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/cost-centers/'].post",
+      "update": {
+        "summary": "Crear un centro de costo",
+        "description": "Crea un centro de costo en la filial. Si ya existe uno con el mismo nombre, responde `400` en el campo `name`."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/cost-centers/{id}/'].get",
+      "update": {
+        "summary": "Obtener un centro de costo",
+        "description": "Obtiene un centro de costo."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/cost-centers/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un centro de costo",
+        "description": "Cambia `name`, `internal_id`, `budget`, `budget_currency` o `is_active`. Envía `budget` y `budget_currency` juntos. Un centro de costo no se puede borrar, pero sí desactivar."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/'].get",
+      "update": {
+        "summary": "Listar reportes",
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nLista los reportes de gastos de una filial.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id_expense_report}/expenses/'].get",
+      "update": {
+        "summary": "Listar gastos del reporte",
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nLista los gastos de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id_expense_report}/expenses/{id}/'].get",
+      "update": {
+        "summary": "Obtener un gasto del reporte",
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nObtiene un gasto de un reporte.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id}/'].get",
+      "update": {
+        "summary": "Obtener un reporte",
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nObtiene un reporte de gastos.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `user` | La persona dueña del reporte, en lugar de `user_id`. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expense-reports/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un reporte",
+        "description": "**Obsoleto.** Este endpoint podría eliminarse en una versión futura. Usa los endpoints de [gastos](/guias/contabilizar-gastos).\n\nCambia el estado de un reporte a `paid`, con `payment_internal_id` y `payment_date` opcionales, o a `accounted`, con `internal_id` opcional."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/'].get",
+      "update": {
+        "summary": "Listar gastos",
+        "description": "Lista los gastos de una filial. Puedes filtrarlos por estado, fecha de creación y fondo. No incluye los datos de la tarjeta: para eso, lista los gastos de un período de facturación.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/'].get",
+      "update": {
+        "summary": "Obtener un gasto",
+        "description": "Obtiene un gasto.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |\n| `category` | La categoría completa, en lugar de `category_id`. |\n| `user` | La persona que lo rindió, en lugar de `user_id`. |\n| `approved_by` | Quiénes lo aprobaron y cuándo (`approved_at`). |\n| `comments` | Los comentarios escritos en el gasto, del más antiguo al más nuevo. |\n| `fund` | Un resumen del fondo, en lugar de `fund_id`. |\n| `fare` | La tarifa por kilómetro, en lugar de `fare_id`. Solo en gastos de kilometraje. |\n| `billing_period` | Un resumen del período de la tarjeta, en lugar de `billing_period_id`. |\n| `card` | Un resumen de la tarjeta, en lugar de `card_id`. |\n| `reconciliation` | El movimiento con que se concilió, en lugar de `reconciliation_id`. Es `null` si no está conciliado. |\n| `tags` | Las etiquetas completas, en lugar de `tags_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un gasto",
+        "description": "Cambia el estado de un gasto:\n\n- `accounted`: con `accounted_id` y `accounted_at` opcionales.\n- `paid`: con `paid_id` y `paid_at` opcionales. Si el gasto es de un fondo recurrente, también repone el monto en el fondo.\n- `approved`, para deshacer: borra los datos de contabilización y de pago.\n- De `paid` a `accounted`, para deshacer: borra los datos de pago.\n\nAl deshacer puedes agregar un `rollback_comment`. No se puede deshacer un gasto de un fondo liquidado. Guía: [Contabilizar gastos](/guias/contabilizar-gastos)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/additional-file/content/'].get",
+      "update": {
+        "summary": "Descargar el documento adicional",
+        "description": "Descarga el documento adicional del gasto. Por defecto redirige (`302`) a un enlace temporal. Con `download=true` entrega el archivo directamente."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/file/content/'].get",
+      "update": {
+        "summary": "Descargar el comprobante",
+        "description": "Descarga el comprobante del gasto. Por defecto redirige (`302`) a un enlace temporal. Con `download=true` entrega el archivo directamente."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/expenses/{id}/pdf/'].get",
+      "update": {
+        "summary": "Descargar el PDF del gasto",
+        "description": "Descarga un PDF con el detalle del gasto. Solo funciona si tu empresa tiene activada esta opción."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/'].get",
+      "update": {
+        "summary": "Listar fondos",
+        "description": "Lista los fondos de una filial.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `responsible_user` | La persona responsable del fondo, en lugar de `responsible_user_id`. |\n| `creator` | La persona que creó el fondo, en lugar de `creator_id`. |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/{id_fund}/movements/'].get",
+      "update": {
+        "summary": "Listar movimientos del fondo",
+        "description": "Lista los movimientos de un fondo, del más nuevo al más antiguo. `fund_amount` es el saldo que quedó después de cada uno. Para obtener la liquidación, filtra con `type=fund_settlement_added`."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/{id_fund}/movements/{id}/'].get",
+      "update": {
+        "summary": "Obtener un movimiento del fondo",
+        "description": "Obtiene un movimiento de un fondo."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/{id}/'].get",
+      "update": {
+        "summary": "Obtener un fondo",
+        "description": "Obtiene un fondo.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `responsible_user` | La persona responsable del fondo, en lugar de `responsible_user_id`. |\n| `creator` | La persona que creó el fondo, en lugar de `creator_id`. |\n| `cost_center` | El centro de costo completo, en lugar de `cost_center_id`. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/funds/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un fondo",
+        "description": "Abre, cierra o liquida un fondo, o cambia su `description` o su `internal_id`:\n\n- `open`: registra la entrega del dinero de un fondo `pending`. Requiere `payment_date` y `admin_user_id`.\n- `closed`: el fondo deja de recibir gastos.\n- `settled`: cuadra el saldo que queda, también si es negativo. Requiere `payment_date` y `payment_method`, y en general `admin_user_id`.\n\nNo se puede abrir un fondo `pending` si su fecha de término ya pasó (`fund_end_date_passed`). Una liquidación no se puede deshacer por API. Guía: [Fondos](/guias/fondos)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/trips/'].get",
+      "update": {
+        "summary": "Listar viajes",
+        "description": "Lista los viajes de una filial, con los `id` de sus viáticos y de las tarjetas usadas en sus gastos."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id_subsidiary}/trips/{id}/'].get",
+      "update": {
+        "summary": "Obtener un viaje",
+        "description": "Obtiene un viaje."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/subsidiaries/{id}/'].get",
+      "update": {
+        "summary": "Obtener una filial",
+        "description": "Obtiene una filial."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/'].get",
+      "update": {
+        "summary": "Listar usuarios",
+        "description": "Lista los usuarios de la empresa. Puedes filtrarlos por `email`, `phone`, `status` y `group` (el `id` o el `internal_id` de un grupo). Un usuario está activo si tiene al menos un centro de costo asignado.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `enterprise` | Los datos de la empresa. |\n| `cost_centers` | Los centros de costo donde la persona puede rendir, agrupados por filial. |\n| `manager` | La jefatura de la persona en cada filial. Es `null` si no tiene. |\n| `groups` | Los grupos a los que pertenece. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/'].post",
+      "update": {
+        "summary": "Crear un usuario",
+        "description": "Crea un usuario con el rol de empleado. Envía `phone`, `email` o ambos.\n\nCon `allocations` le asignas filiales y centros de costo. Si no indicas centros de costo en una filial, queda asignado a **todos** los activos. Si omites `allocations`, el usuario se crea inactivo. Guía: [Usuarios](/guias/sincronizar-usuarios#usuarios)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/{id}/'].get",
+      "update": {
+        "summary": "Obtener un usuario",
+        "description": "Obtiene un usuario.\n\n**Datos relacionados** (parámetro `expand`):\n\n| Opción | Qué agrega |\n| --- | --- |\n| `enterprise` | Los datos de la empresa. |\n| `cost_centers` | Los centros de costo donde la persona puede rendir, agrupados por filial. |\n| `manager` | La jefatura de la persona en cada filial. Es `null` si no tiene. |\n| `groups` | Los grupos a los que pertenece. |"
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/{id_enterprise}/users/{id}/'].patch",
+      "update": {
+        "summary": "Actualizar un usuario",
+        "description": "Cambia los datos de un usuario. Si omites `allocations`, sus asignaciones no cambian.\n\n`is_active` no se edita directamente: un usuario se activa al asignarle centros de costo y se desactiva con `\"allocations\": []`. Guía: [Usuarios](/guias/sincronizar-usuarios#usuarios)."
+      }
+    },
+    {
+      "target": "$.paths['/public/v1/enterprises/my-enterprise/'].get",
+      "update": {
+        "summary": "Obtener mi empresa",
+        "description": "Obtiene los datos de la empresa dueña de la API key. Úsalo para comprobar tu API key y conocer el `id` de tu empresa."
+      }
+    }
+  ]
+}

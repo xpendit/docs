@@ -1,0 +1,120 @@
+---
+title: "Verificar la firma"
+description: "Comprueba que cada webhook viene de Xpendit y que nadie lo modificó."
+---
+
+Cualquiera que conozca tu dirección podría enviarle datos falsos. Cada webhook viene firmado con un secreto que solo conocen Xpendit y tú. Verifica esa firma antes de usar los datos.
+
+Cada envío trae tres encabezados:
+
+| Encabezado | Qué contiene |
+| --- | --- |
+| `svix-id` | El identificador del mensaje. Es el mismo en todos los reintentos |
+| `svix-timestamp` | La hora del intento, en segundos desde 1970 |
+| `svix-signature` | Una o más firmas, separadas por espacios |
+
+## Con la librería
+
+Es la forma recomendada. La librería revisa la firma y rechaza los mensajes con más de 5 minutos de diferencia con tu reloj.
+
+<CodeGroup>
+```python Python (Flask)
+# pip install flask svix
+import os
+
+from flask import Flask, request
+from svix.webhooks import Webhook, WebhookVerificationError
+
+app = Flask(__name__)
+webhook = Webhook(os.environ["XPENDIT_WEBHOOK_SECRET"])
+
+
+@app.post("/xpendit/webhooks")
+def receive():
+    try:
+        webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "", 400
+
+    event = request.get_json()
+    # Save the event with its svix-id, then process it outside the request.
+    print(request.headers["svix-id"], event["event_type"])
+    return "", 204
+```
+
+```javascript Node (Express)
+// npm install express svix
+import express from "express";
+import { Webhook } from "svix";
+
+const app = express();
+const webhook = new Webhook(process.env.XPENDIT_WEBHOOK_SECRET);
+
+// express.raw keeps the body exactly as it arrived. Do not use express.json here.
+app.post("/xpendit/webhooks", express.raw({ type: "application/json" }), (req, res) => {
+  try {
+    webhook.verify(req.body, req.headers);
+  } catch {
+    return res.sendStatus(400);
+  }
+
+  const event = JSON.parse(req.body);
+  // Save the event with its svix-id, then process it outside the request.
+  console.log(req.headers["svix-id"], event.event_type);
+  return res.sendStatus(204);
+});
+
+app.listen(3000);
+```
+</CodeGroup>
+
+Svix tiene [librerías para otros lenguajes](https://docs.svix.com/receiving/verifying-payloads/how), como Java, C#, PHP, Ruby y Go.
+
+## A mano
+
+Si no puedes usar la librería:
+
+<Steps>
+  <Step title="Arma el contenido firmado">
+    Une con puntos el `svix-id`, el `svix-timestamp` y el cuerpo sin procesar: `{svix-id}.{svix-timestamp}.{cuerpo}`.
+  </Step>
+  <Step title="Calcula la firma">
+    Quita `whsec_` del secreto y decodifica el resto desde base64. Con esa clave, calcula un HMAC-SHA256 del contenido y pásalo a base64.
+  </Step>
+  <Step title="Compara">
+    `svix-signature` puede traer varias firmas, como `v1,abc= v1,def=`. Basta con que una `v1` coincida. Compara en tiempo constante.
+  </Step>
+  <Step title="Revisa la hora">
+    Rechaza el mensaje si `svix-timestamp` difiere en más de 5 minutos de tu reloj. Así nadie puede reenviar un mensaje antiguo.
+  </Step>
+</Steps>
+
+```python
+import base64
+import hashlib
+import hmac
+import time
+
+
+def is_valid(secret, headers, raw_body, tolerance_seconds=300):
+    """raw_body must be the exact bytes received."""
+    try:
+        timestamp = int(headers["svix-timestamp"])
+        signed = f"{headers['svix-id']}.{timestamp}.".encode() + raw_body
+        received = headers["svix-signature"].split()
+    except (KeyError, ValueError):
+        return False
+    if abs(time.time() - timestamp) > tolerance_seconds:
+        return False
+
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    expected = "v1," + base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(expected.encode(), signature.encode()) for signature in received)
+```
+
+## Errores comunes
+
+- **Verificar un cuerpo ya convertido.** Si tu framework lee el JSON y lo vuelve a escribir, cambia un espacio y la firma deja de coincidir. Usa los bytes originales.
+- **Dejar activa la protección CSRF.** Bloquea el `POST` antes de que llegue a tu código. Desactívala solo para esta ruta.
+- **Tener el reloj desfasado.** Si tu servidor está adelantado o atrasado más de 5 minutos, todas las firmas fallan. Sincronízalo con NTP.
+- **Usar el secreto de otra filial.** Guarda el secreto que recibiste para cada dirección.
