@@ -3,7 +3,7 @@
   "theme": "mint",
   "version": 2,
   "name": "Xpendit",
-  "description": "Documentación de la API y los webhooks de Xpendit.",
+  "description": "Documentación de la API, los webhooks y el MCP de Xpendit.",
   "colors": { "primary": "#134E4A", "light": "#BEF152", "dark": "#71717A" },
   "favicon": "/favicon.svg",
   "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg" },
@@ -32,7 +32,7 @@
             "tab": "Referencia de API",
             "openapi": { "source": "api/openapi.json", "directory": "reference", "slug": "operationId", "overlays": ["api/overlay-es.json"] }
           },
-          { "tab": "MCP", "pages": ["xpendit-mcp"] },
+          { "tab": "MCP", "pages": ["xpendit-mcp", "xpendit-mcp/ask", "xpendit-mcp/security"] },
           { "tab": "Novedades", "pages": ["changelog"] }
         ]
       }
@@ -57,7 +57,8 @@
       "No hay un ambiente separado para probar. Soporte (soporte@xpendit.com) crea una filial de pruebas dentro de la empresa, en producción: usa su id en la URL y cámbialo por el de la filial real al salir. Los usuarios, los grupos y las tarjetas no se separan por filial, así que escribir en ellos cambia datos reales.",
       "La API no acepta claves de idempotencia. Ante un error de red o un 5xx, consulta el recurso antes de repetir la escritura.",
       "Guíate por el código HTTP de la respuesta. El campo status del cuerpo puede ser el estado del recurso.",
-      "Descarta los webhooks repetidos con el encabezado svix-id."
+      "Descarta los webhooks repetidos con el encabezado svix-id.",
+      "El MCP está en https://mcp.xpendit.com/mcp. Usa OAuth con la cuenta de Xpendit de cada persona, no la API key, y es de solo lectura. Para integrar sistemas usa la API."
     ]
   },
   "errors": {

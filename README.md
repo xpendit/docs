@@ -1,6 +1,6 @@
 # Xpendit docs
 
-Public documentation of the Xpendit API and webhooks. Built with [Mintlify](https://mintlify.com).
+Public documentation of the Xpendit API, webhooks and MCP server. Built with [Mintlify](https://mintlify.com).
 
 ```sh
 npm i -g mint   # needs Node 22.20 or later

@@ -4,7 +4,7 @@ sidebarTitle: "Introducción"
 description: "Conecta Xpendit con tu ERP, tu sistema de RR. HH. o tus herramientas internas."
 ---
 
-Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjetas y viajes. Puedes leer y actualizar esos datos desde tus sistemas con la API y los webhooks. Pronto, también desde tu asistente de IA:
+Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjetas y viajes. Puedes leer y actualizar esos datos desde tus sistemas con la API y los webhooks, y consultarlos desde tu asistente de IA:
 
 <Columns cols={3}>
   <Card title="API" icon="code" href="/get-started/quickstart">
@@ -14,9 +14,7 @@ Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjeta
     Xpendit avisa a tu servidor cuando cambia un gasto o un usuario.
   </Card>
   <Card title="MCP" icon="bot" href="/xpendit-mcp">
-    <Badge color="info">Próximamente</Badge>
-
-    Pregunta por tus gastos, fondos y viajes desde Claude o ChatGPT.
+    Pregunta por tus gastos, fondos, viajes y tarjetas desde Claude o ChatGPT.
   </Card>
 </Columns>
 
@@ -30,6 +28,7 @@ Xpendit administra los gastos de una empresa: gastos, fondos, viáticos, tarjeta
 | Leer, abrir, cerrar y liquidar fondos | API | [Fondos](/guides/funds) |
 | Contabilizar y pagar viáticos, y leer viajes | API | [Viáticos y viajes](/guides/allowances-and-trips) |
 | Recibir un aviso cuando se crea o se aprueba un gasto, o cambia un usuario | Webhooks | [Recibir webhooks](/webhooks/receive) |
+| Preguntar por gastos, fondos, viajes y tarjetas con tus palabras | MCP | [Conectar tu asistente](/xpendit-mcp) |
 
 ## Datos básicos
 
@@ -70,6 +69,7 @@ Vas a escribir una integración con la API de Xpendit.
 - No hay un ambiente separado para probar. Usa el id de una filial de pruebas, que se pide a soporte@xpendit.com, como SUBSIDIARY_ID. Está en producción: los usuarios, los grupos y las tarjetas son los reales de la empresa. Muéstrame cada POST, PUT o PATCH antes de ejecutarlo.
 - No hay claves de idempotencia. Ante un error de red o un 5xx, consulta el recurso antes de repetir.
 - Recorre todas las páginas de una lista siguiendo "next".
+- Si te piden consultar datos de Xpendit desde un asistente de IA, sin escribir código, eso es el MCP de Xpendit (`https://mcp.xpendit.com/mcp`, explicado en `https://docs.xpendit.com/xpendit-mcp`), no la API. `https://docs.xpendit.com/mcp` solo sirve para leer esta documentación.
 </Prompt>
 
 ¿Algo no quedó claro? [Escríbenos](mailto:soporte@xpendit.com).
