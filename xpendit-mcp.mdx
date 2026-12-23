@@ -1,33 +1,126 @@
 ---
-title: "MCP de Xpendit"
-description: "Pregunta por tus gastos, fondos y viajes desde tu asistente de IA."
+title: "Conectar Xpendit con tu asistente de IA"
+sidebarTitle: "Conectar"
+description: "Pregunta por tus gastos, fondos, viajes y tarjetas desde Claude, ChatGPT o Claude Code."
 ---
 
-<Badge color="info">Próximamente</Badge>
+Conecta tu cuenta de Xpendit y pregunta con tus palabras: «¿qué tengo pendiente de aprobar?» o «¿cuánto gastamos este mes, por categoría?». La conexión usa MCP, un estándar abierto que permite a un asistente consultar otros sistemas.
 
-Estamos preparando una forma de conectar Xpendit con asistentes de IA, como Claude o ChatGPT. Usa MCP, un estándar abierto que permite a un asistente consultar otros sistemas.
-
-## Qué podrás hacer
-
-Preguntar con tus palabras, sin escribir código:
-
-- «¿Qué tengo pendiente de aprobar?»
-- «¿Cuánto gastamos en viajes el mes pasado, por centro de costo?»
-- «¿Cuánto queda en mi fondo?»
-
-## Cómo funcionará
-
-<Columns cols={2}>
+<Columns cols={3}>
   <Card title="Con tu usuario" icon="user">
-    Entrarás con tu cuenta de Xpendit. No necesitarás una API key.
+    Entras con tu cuenta de Xpendit. No necesitas una API key.
   </Card>
   <Card title="Con tus permisos" icon="shield-check">
-    El asistente verá solo lo que tú puedes ver en Xpendit.
+    El asistente ve solo lo que tú puedes ver en Xpendit.
+  </Card>
+  <Card title="Solo consulta" icon="eye">
+    No crea, edita, aprueba ni paga nada.
   </Card>
 </Columns>
 
-## Mientras tanto
+## Antes de empezar
 
-Para conectar tus sistemas hoy, usa la [API](/get-started/quickstart) o los [webhooks](/webhooks/receive).
+- Una cuenta activa en Xpendit.
+- Tu empresa debe tener activado el acceso desde asistentes de IA. Un administrador lo pide a [soporte@xpendit.com](mailto:soporte@xpendit.com?subject=Activar%20el%20MCP%20de%20Xpendit).
+- Una cuenta en el asistente que quieras usar.
 
-¿Quieres que te avisemos cuando esté disponible? [Escríbenos](mailto:soporte@xpendit.com?subject=MCP%20de%20Xpendit).
+## Conéctalo
+
+Esta es la dirección de Xpendit para tu asistente:
+
+```text
+https://mcp.xpendit.com/mcp
+```
+
+<Tabs>
+  <Tab title="Claude">
+    En los planes Free, Pro, Max y Ultra lo agregas tú. El plan Free permite un solo conector personalizado.
+
+    <Steps>
+      <Step title="Abre los conectores">
+        Entra a [claude.ai/customize/connectors](https://claude.ai/customize/connectors), selecciona **Add** y luego **Add custom connector**.
+      </Step>
+      <Step title="Agrega Xpendit">
+        Pega la dirección, escribe `Xpendit` si te pide un nombre y selecciona **Continue**. Mantén las opciones de inicio de sesión que Claude detecte y selecciona **Add**.
+      </Step>
+      <Step title="Autoriza la conexión">
+        Selecciona **Connect**, inicia sesión en Xpendit y selecciona **Permitir**.
+      </Step>
+      <Step title="Úsalo en una conversación">
+        Selecciona **+** en el cuadro de mensaje y revisa que Xpendit esté activado. Si Claude te pide permiso para consultar, selecciona **Allow once** o **Always allow**.
+      </Step>
+    </Steps>
+
+    <Accordion title="Si usas Claude Team o Enterprise">
+      1. Un propietario (*Owner*), o en Enterprise alguien con permiso, entra a [Organization settings > Connectors](https://claude.ai/admin-settings/connectors) y agrega un conector personalizado de tipo **Web** con la dirección de Xpendit.
+      2. Cada persona abre [sus conectores](https://claude.ai/customize/connectors/yours), busca Xpendit y selecciona **Connect**.
+      3. Inicia sesión en Xpendit con su propia cuenta y selecciona **Permitir**.
+    </Accordion>
+  </Tab>
+  <Tab title="ChatGPT">
+    <Steps>
+      <Step title="Abre los plugins">
+        Entra a [chatgpt.com/plugins](https://chatgpt.com/plugins), selecciona el botón **+** y luego **Add custom MCP server**.
+      </Step>
+      <Step title="Agrega Xpendit">
+        Escribe `Xpendit` como nombre y pega la dirección en **Connection**. En la autenticación, mantén OAuth. Lee el aviso de riesgo, marca **I understand and want to continue** y selecciona **Create as a plugin**.
+      </Step>
+      <Step title="Autoriza la conexión">
+        Inicia sesión en Xpendit y selecciona **Permitir**.
+      </Step>
+      <Step title="Úsalo en una conversación">
+        Abre una conversación nueva, escribe `@` y elige Xpendit.
+      </Step>
+    </Steps>
+
+    Hazlo desde la web. En ChatGPT Business lo agrega un administrador o propietario; en Enterprise y Edu, también quien tenga permiso. Para que lo use el resto del equipo, un administrador debe publicarlo.
+  </Tab>
+  <Tab title="Claude Code">
+    <Steps>
+      <Step title="Agrega Xpendit">
+        ```bash
+        claude mcp add --transport http xpendit https://mcp.xpendit.com/mcp
+        ```
+      </Step>
+      <Step title="Autoriza la conexión">
+        ```bash
+        claude mcp login xpendit
+        ```
+
+        Se abre tu navegador. Inicia sesión en Xpendit y selecciona **Permitir**.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Comprueba que funciona
+
+Pregunta en tu asistente:
+
+> ¿Con qué usuario y empresa estoy conectado en Xpendit?
+
+Si responde con tu nombre y tu empresa, está listo. Sigue con [lo que puedes preguntar](/xpendit-mcp/ask).
+
+## Cuánto dura la conexión
+
+La conexión dura 30 días desde que la autorizas, aunque la uses todos los días. Después, el asistente te pedirá conectar Xpendit otra vez.
+
+### Desconectar
+
+- **Claude:** abre [tus conectores](https://claude.ai/customize/connectors/yours), selecciona Xpendit y luego **Disconnect**.
+- **ChatGPT:** abre **Settings > Plugins** y quita Xpendit.
+- **Claude Code:** ejecuta `claude mcp logout xpendit`.
+
+## Si algo falla
+
+| Qué ves | Qué hacer |
+| --- | --- |
+| Tu empresa todavía no tiene activado el acceso | Pide a un administrador que lo solicite a [soporte@xpendit.com](mailto:soporte@xpendit.com?subject=Activar%20el%20MCP%20de%20Xpendit). Cuando esté activo, vuelve a preguntar: no necesitas reconectar |
+| El asistente pide conectar otra vez, o muestra **Reconnect** | Pasaron los 30 días o tu sesión ya no es válida. Conecta Xpendit de nuevo |
+| No encontramos una cuenta de Xpendit asociada | Conecta de nuevo con el correo de tu cuenta de Xpendit. Si no tienes cuenta, pide a un administrador que te invite |
+| Tu usuario no está activo | Pide a un administrador de tu empresa que revise tu acceso. No necesitas reconectar |
+| El asistente responde sin consultar Xpendit | Nombra Xpendit en la pregunta y revisa que esté activado en esa conversación |
+| Falta un gasto, un fondo o un viaje | Comprueba si lo ves en [Xpendit](https://app.xpendit.com). El asistente usa los mismos permisos |
+| Un error después de muchas consultas seguidas | Espera un minuto y vuelve a intentar |
+
+¿Sigue sin funcionar? Escribe a [soporte@xpendit.com](mailto:soporte@xpendit.com?subject=MCP%20de%20Xpendit) con el nombre de tu asistente, la hora y el mensaje que viste.

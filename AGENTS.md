@@ -14,6 +14,7 @@
 | `api-basics/` | Rules shared by every endpoint: pagination, errors, retries, versions |
 | `guides/` | One page per use case |
 | `webhooks/` | Receive, verify, events |
+| `xpendit-mcp.mdx`, `xpendit-mcp/` | Connect an AI assistant, what to ask, security. Tools and limits come from xcore's `mcp_server/` |
 | `changelog.mdx` | Changelog |
 | `api/` | OpenAPI spec and its Spanish overlay |
 
@@ -53,7 +54,9 @@ A guide has: what works at the end, requirements, diagram, steps with curl and P
 
 ## Content boundaries
 
-- This repository is public: no API keys, customer data, internal hosts or unreleased features. The MCP page only says it is coming: no address, tools or dates until it is live. Do not name a page `mcp` or `mcp/index`: Mintlify reserves `/mcp` and it answers 500.
-- Every claim comes from xcore's code or from the Svix docs. If the code does not confirm it, leave it out.
+- This repository is public: no API keys, customer data, internal hosts or unreleased features. Do not name a page `mcp` or `mcp/index`: Mintlify reserves `/mcp` and it answers 500.
+- The MCP pages say it is read-only and list only the 12 read tools. Before a company gets `MCP_APPROVALS_ENABLED`, update them and the privacy policy. Both promise that the monitoring copy lasts 90 days at most.
+- Connection steps come from Anthropic's and OpenAI's docs. Check them again before each edit.
+- Every other claim comes from xcore's code or from the Svix docs. If the code does not confirm it, leave it out.
 - Payload examples in `webhooks/events.mdx` have the same fields as the models in xcore's `webhooks/domain/events/payloads/`.
 - Sample data: company "Comercial Andes", `example.com` emails, `en_sk_...` as the API key.

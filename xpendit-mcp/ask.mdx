@@ -1,0 +1,95 @@
+---
+title: "Qué puedes preguntar"
+sidebarTitle: "Qué puedes preguntar"
+description: "Ejemplos por tema, cómo leer las respuestas y las herramientas que usa tu asistente."
+---
+
+Pregunta como le preguntarías a una persona. El asistente elige qué consultar en Xpendit y puede combinar varias consultas en una respuesta.
+
+## Ejemplos
+
+<Tabs>
+  <Tab title="Si rindes gastos">
+    - «¿Qué gastos tengo en borrador o rechazados, y por qué los rechazaron?»
+    - «¿En qué paso de aprobación está mi gasto 2166?»
+    - «¿Cuánto queda en mi fondo y cuáles fueron sus últimos movimientos?»
+    - «¿Qué reservas tiene mi próximo viaje?»
+  </Tab>
+  <Tab title="Si apruebas">
+    - «¿Qué tengo pendiente de aprobar y qué está en mi turno?»
+    - «De mis pendientes, ¿cuáles superan los 100.000 CLP?»
+    - «Muéstrame el detalle y los comentarios del gasto 2204.»
+    - «¿Qué gastos pendientes tienen alertas en su documento?»
+  </Tab>
+  <Tab title="Si administras">
+    - «¿Cuánto gastamos el mes pasado, por centro de costo?»
+    - «¿Cuáles fueron los 10 comercios con más gasto este año?»
+    - «¿Qué movimientos de tarjeta de noviembre siguen sin conciliar?»
+    - «¿Qué fondos están abiertos y cuánto queda en cada uno?»
+  </Tab>
+</Tabs>
+
+## Pregunta mejor
+
+- **Di el período.** «En noviembre» o «entre el 1 y el 15 de diciembre».
+- **Di la filial** si perteneces a más de una.
+- **Di la moneda** cuando filtres por monto.
+- **Pide el enlace** para abrir el gasto, el fondo o el viaje en Xpendit.
+
+## Cómo leer las respuestas
+
+- **Las monedas no se convierten.** Cada total está en una sola moneda.
+- **Los totales de gasto no incluyen borradores ni rechazados**, salvo que los pidas. El total de un viaje sí incluye borradores.
+- **Pendiente no siempre es tu turno.** Un gasto puede estar pendiente y esperar a otra persona.
+- **Un total puede ser mayor que la lista.** Si administras una filial o la empresa, los totales incluyen gastos que quizás no puedas abrir.
+- **Las alertas de documento** requieren la revisión automática de documentos. No se informan en tus propios gastos.
+- **Las listas largas llegan por partes.** Pide «muéstrame los siguientes» o usa un período más corto.
+
+<Warning>
+  Los asistentes de IA pueden equivocarse al resumir. Antes de pagar, contabilizar o reportar una cifra, revísala en Xpendit.
+</Warning>
+
+## Lo que no hace
+
+- No crea ni edita gastos, fondos ni viajes.
+- No rechaza ni paga. Solo aprueba gastos si tu empresa lo activó: mira [Aprobar gastos](#aprobar-gastos).
+- No descarga boletas ni facturas. Te da el enlace para verlas en Xpendit.
+- No muestra el número completo de una tarjeta, solo sus últimos cuatro dígitos.
+
+Para llevar datos a tu ERP o automatizar un proceso, usa la [API](/get-started/quickstart).
+
+## Aprobar gastos
+
+Si tu empresa activó la aprobación desde el asistente, puedes aprobar los gastos que esperan tu decisión. Por ejemplo: «aprueba los gastos de alimentación que están en mi turno».
+
+1. El asistente prepara la lista y te la muestra completa, con el total por moneda y los gastos que dejó fuera y por qué.
+2. Respondes que sí a esa lista. Sin tu respuesta, no se aprueba nada.
+3. Xpendit aprueba los gastos a tu nombre, como si lo hicieras en la web, y te dice cuáles pasaron al siguiente aprobador.
+
+Algunas reglas:
+
+- Solo se aprueban gastos pendientes que estén en tu turno. Los que tienen alertas se revisan en Xpendit.
+- La lista preparada vale 15 minutos. Si un gasto cambió entretanto, se omite y el asistente te avisa.
+- No se pueden rechazar gastos ni aprobar fondos o viajes.
+- Una aprobación no se deshace desde el asistente.
+
+## Herramientas
+
+No necesitas memorizarlas. Son las que tu asistente puede mostrar al pedirte permiso. Las dos últimas aparecen solo si tu empresa activó la aprobación desde el asistente; las demás son de solo lectura.
+
+| Herramienta | Qué consulta |
+| --- | --- |
+| `whoami` | Tu usuario, tu empresa, tus filiales, tus roles y los módulos activos |
+| `get_my_pending` | Los gastos, fondos y viajes que esperan revisión, y lo que te falta rendir |
+| `search_expenses` | Gastos por filial, estado, fecha, categoría, centro de costo, persona, monto, comercio, texto o alertas del documento |
+| `get_expense` | Un gasto: sus aprobaciones, comentarios, reglas incumplidas y alertas del documento |
+| `analyze_spend` | Totales de gasto por categoría, centro de costo, persona, comercio, filial o mes |
+| `search_funds` | Fondos por filial, estado o texto |
+| `get_fund` | Un fondo: su estado, su saldo y su responsable |
+| `get_fund_movements` | Los depósitos, gastos y liquidaciones de un fondo |
+| `search_trips` | Viajes por filial, estado, fecha, viajero o texto |
+| `get_trip` | Un viaje: su ruta, sus reservas, sus aprobaciones y su gasto |
+| `search_card_movements` | Movimientos de tarjeta por fecha, texto o conciliación |
+| `lookup` | Las opciones para filtrar o rendir: centros de costo, categorías, etiquetas, monedas, tipos de documento, tipos de gasto y personas |
+| `prepare_expense_approval` | Prepara una lista de gastos para aprobar. No aprueba nada |
+| `approve_expenses` | Aprueba la lista preparada, después de que dices que sí |
