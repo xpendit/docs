@@ -45,22 +45,37 @@ Pregunta como le preguntarías a una persona. El asistente elige qué consultar 
 - **Las alertas de documento** requieren la revisión automática de documentos. No se informan en tus propios gastos.
 - **Las listas largas llegan por partes.** Pide «muéstrame los siguientes» o usa un período más corto.
 
-<Tip>
+<Warning>
   Los asistentes de IA pueden equivocarse al resumir. Antes de pagar, contabilizar o reportar una cifra, revísala en Xpendit.
-</Tip>
+</Warning>
 
 ## Lo que no hace
 
 - No crea ni edita gastos, fondos ni viajes.
-- No aprueba, rechaza ni paga.
+- No rechaza ni paga. Solo aprueba gastos si tu empresa lo activó: mira [Aprobar gastos](#aprobar-gastos).
 - No descarga boletas ni facturas. Te da el enlace para verlas en Xpendit.
 - No muestra el número completo de una tarjeta, solo sus últimos cuatro dígitos.
 
 Para llevar datos a tu ERP o automatizar un proceso, usa la [API](/get-started/quickstart).
 
+## Aprobar gastos
+
+Si tu empresa activó la aprobación desde el asistente, puedes aprobar los gastos que esperan tu decisión. Por ejemplo: «aprueba los gastos de alimentación que están en mi turno».
+
+1. El asistente prepara la lista y te la muestra completa, con el total por moneda y los gastos que dejó fuera y por qué.
+2. Respondes que sí a esa lista. Sin tu respuesta, no se aprueba nada.
+3. Xpendit aprueba los gastos a tu nombre, como si lo hicieras en la web, y te dice cuáles pasaron al siguiente aprobador.
+
+Algunas reglas:
+
+- Solo se aprueban gastos pendientes que estén en tu turno. Los que tienen alertas se revisan en Xpendit.
+- La lista preparada vale 15 minutos. Si un gasto cambió entretanto, se omite y el asistente te avisa.
+- No se pueden rechazar gastos ni aprobar fondos o viajes.
+- Una aprobación no se deshace desde el asistente.
+
 ## Herramientas
 
-No necesitas memorizarlas. Son las que tu asistente puede mostrar al pedirte permiso, y todas son de solo lectura.
+No necesitas memorizarlas. Son las que tu asistente puede mostrar al pedirte permiso. Las dos últimas aparecen solo si tu empresa activó la aprobación desde el asistente; las demás son de solo lectura.
 
 | Herramienta | Qué consulta |
 | --- | --- |
@@ -76,3 +91,5 @@ No necesitas memorizarlas. Son las que tu asistente puede mostrar al pedirte per
 | `get_trip` | Un viaje: su ruta, sus reservas, sus aprobaciones y su gasto |
 | `search_card_movements` | Movimientos de tarjeta por fecha, texto o conciliación |
 | `lookup` | Las opciones para filtrar o rendir: centros de costo, categorías, etiquetas, monedas, tipos de documento, tipos de gasto y personas |
+| `prepare_expense_approval` | Prepara una lista de gastos para aprobar. No aprueba nada |
+| `approve_expenses` | Aprueba la lista preparada, después de que dices que sí |

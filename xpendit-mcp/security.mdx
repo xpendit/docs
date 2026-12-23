@@ -13,7 +13,7 @@ Esta página es para quien administra Xpendit o evalúa la conexión en el área
 | Activación | Apagado por defecto. Se activa por empresa |
 | Autenticación | OAuth 2.0 con la cuenta de Xpendit de cada persona. No usa la API key de la empresa |
 | Permisos | Los mismos que la persona tiene en Xpendit, revisados en cada consulta |
-| Alcance | Solo lectura. Aprobar gastos desde el asistente no está disponible |
+| Alcance | Solo lectura. La empresa puede activar además la aprobación de gastos, siempre con la confirmación de la persona |
 | Duración | 30 días desde la autorización. No se renueva sola |
 | Tarjetas | Solo los últimos cuatro dígitos |
 | Registro | Xpendit guarda cada consulta durante 12 meses |
@@ -54,6 +54,8 @@ Un administrador escribe a [soporte@xpendit.com](mailto:soporte@xpendit.com?subj
 
 Luego, cada persona [conecta su asistente](/xpendit-mcp).
 
+La [aprobación de gastos desde el asistente](/xpendit-mcp/ask#aprobar-gastos) se activa aparte, también escribiendo a soporte. Usa el mismo flujo de aprobación de la web: cada persona aprueba solo lo que está en su turno, y cada aprobación queda registrada a su nombre.
+
 ## Quitar el acceso
 
 | Para | Haz esto |
@@ -67,7 +69,7 @@ Lo que el asistente ya mostró queda en el historial de esa conversación.
 ## Buenas prácticas
 
 - Agrega solo la dirección `https://mcp.xpendit.com/mcp`.
-- Revisa que la pantalla de permiso esté en Xpendit y nombre al asistente que estás conectando. Esa pantalla menciona la aprobación de gastos, que hoy no está disponible.
+- Revisa que la pantalla de permiso esté en Xpendit y nombre al asistente que estás conectando.
 - Los textos de un gasto los escriben personas. Si una respuesta incluye instrucciones que no pediste, no las sigas.
 - Ten cuidado al combinar Xpendit con otros conectores que envían mensajes o correos en la misma conversación.
 
