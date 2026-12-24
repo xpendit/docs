@@ -26,7 +26,13 @@ Conecta tu cuenta de Xpendit y pregunta con tus palabras: «¿qué tengo pendien
 
 ## Conéctalo
 
-Esta es la dirección de Xpendit para tu asistente:
+Xpendit está en el directorio de Claude: lo conectas desde su ficha, sin copiar ninguna dirección.
+
+<Card title="Conectar Xpendit en Claude" icon="plug" horizontal href="https://claude.ai/directory/xpendit">
+  Abre la ficha de Xpendit en Claude.
+</Card>
+
+En ChatGPT y Claude Code, usa esta dirección:
 
 ```text
 https://mcp.xpendit.com/mcp
@@ -34,17 +40,15 @@ https://mcp.xpendit.com/mcp
 
 <Tabs>
   <Tab title="Claude">
-    En los planes Free, Pro, Max y Ultra lo agregas tú. El plan Free permite un solo conector personalizado.
-
     <Steps>
-      <Step title="Abre los conectores">
-        Entra a [claude.ai/customize/connectors](https://claude.ai/customize/connectors), selecciona **Add** y luego **Add custom connector**.
+      <Step title="Abre la ficha de Xpendit">
+        Entra a [Xpendit en el directorio de Claude](https://claude.ai/directory/xpendit) con tu cuenta de Claude.
       </Step>
-      <Step title="Agrega Xpendit">
-        Pega la dirección, escribe `Xpendit` si te pide un nombre y selecciona **Continue**. Mantén las opciones de inicio de sesión que Claude detecte y selecciona **Add**.
+      <Step title="Conéctalo">
+        Selecciona **Connect to Claude** o **Add**, según lo que muestre la página.
       </Step>
       <Step title="Autoriza la conexión">
-        Selecciona **Connect**, inicia sesión en Xpendit y selecciona **Permitir**.
+        Inicia sesión en Xpendit y selecciona **Permitir**.
       </Step>
       <Step title="Úsalo en una conversación">
         Selecciona **+** en el cuadro de mensaje y revisa que Xpendit esté activado. Si Claude te pide permiso para consultar, selecciona **Allow once** o **Always allow**.
@@ -52,9 +56,14 @@ https://mcp.xpendit.com/mcp
     </Steps>
 
     <Accordion title="Si usas Claude Team o Enterprise">
-      1. Un propietario (*Owner*), o en Enterprise alguien con permiso, entra a [Organization settings > Connectors](https://claude.ai/admin-settings/connectors) y agrega un conector personalizado de tipo **Web** con la dirección de Xpendit.
-      2. Cada persona abre [sus conectores](https://claude.ai/customize/connectors/yours), busca Xpendit y selecciona **Connect**.
-      3. Inicia sesión en Xpendit con su propia cuenta y selecciona **Permitir**.
+      1. Un propietario (_Owner_) abre la [ficha de Xpendit](https://claude.ai/directory/xpendit) y selecciona **Connect for your team**. Así queda disponible para toda la organización. En Enterprise también puede hacerlo alguien con permiso.
+      2. Cada persona abre la misma ficha, la conecta, inicia sesión en Xpendit con su propia cuenta y selecciona **Permitir**.
+
+      Si en lugar del botón para conectar ves **Request**, tu organización todavía no lo agregó. Selecciónalo para pedírselo a un propietario.
+    </Accordion>
+
+    <Accordion title="Si ya lo agregaste con la dirección">
+      No tienes que cambiar nada: tu conexión usa la misma dirección y sigue funcionando.
     </Accordion>
   </Tab>
   <Tab title="ChatGPT">
