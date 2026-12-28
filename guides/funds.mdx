@@ -183,6 +183,7 @@ session.headers["Authorization"] = f"Api-Key {os.environ['XPENDIT_API_KEY']}"
 | `deposit_added` | Entró dinero al fondo |
 | `expense_added`, `expense_approved`, `expense_modified`, `expense_rejected`, `expense_deleted` | Cambió un gasto del fondo |
 | `expense_payment_reverted` | Se deshizo el pago de un gasto |
+| `fund_carryover` | Pasó a este fondo el saldo que le quedaba al fondo anterior de la misma persona, para cubrir un gasto que el anterior no alcanzaba a pagar entero |
 | `fund_settlement_added` | Se liquidó el fondo |
 | `leaf_deposit_added`, `leaf_settlement_added` | Se entregó dinero a un subfondo, o se liquidó |
 
