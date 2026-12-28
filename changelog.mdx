@@ -6,6 +6,13 @@ rss: true
 
 <Badge color="warning">Cambió</Badge> indica algo que puede afectar a tu integración: revísalo primero.
 
+<Update label="28 dic 2026" description="Fondos, usuarios y grupos" tags={["Fondos", "Usuarios", "Grupos"]} rss={{title: "Fondos, usuarios y grupos", description: "Traspaso entre fondos y campos que la API ya aceptaba, ahora en la referencia.", date: "2026-12-28"}}>
+  <Badge color="success">Nuevo</Badge>
+
+  - Los [movimientos de un fondo](/guides/funds#tipos-de-movimiento) pueden ser `fund_carryover`: el saldo que le quedaba al fondo anterior de la misma persona pasó al fondo actual para cubrir un gasto.
+  - La referencia ahora documenta campos que la API ya aceptaba: `internal_id` y `description` al actualizar un fondo, `internal_id` en cada centro de costo de `allocations` al crear o actualizar un usuario, e `is_active` al crear un grupo.
+</Update>
+
 <Update label="23 dic 2026" description="MCP de Xpendit" tags={["MCP"]} rss={{title: "MCP de Xpendit", description: "Pregunta por tus gastos, fondos, viajes y tarjetas desde Claude, ChatGPT o Claude Code.", date: "2026-12-23"}}>
   <Badge color="success">Nuevo</Badge>
 

@@ -3377,12 +3377,13 @@
                 "expense_modified",
                 "expense_payment_reverted",
                 "expense_rejected",
+                "fund_carryover",
                 "fund_settlement_added",
                 "leaf_deposit_added",
                 "leaf_settlement_added"
               ]
             },
-            "description": "* `expense_added` - Expense Added\n* `expense_modified` - Expense Modified\n* `expense_deleted` - Expense Deleted\n* `deposit_added` - Deposit Added\n* `expense_rejected` - Expense Rejected\n* `expense_approved` - Expense Approved\n* `leaf_deposit_added` - Leaf Deposit Added\n* `leaf_settlement_added` - Leaf Settlement Added\n* `fund_settlement_added` - Fund Settlement Added\n* `expense_payment_reverted` - Expense Payment Reverted"
+            "description": "* `expense_added` - Expense Added\n* `expense_modified` - Expense Modified\n* `expense_deleted` - Expense Deleted\n* `deposit_added` - Deposit Added\n* `expense_rejected` - Expense Rejected\n* `expense_approved` - Expense Approved\n* `leaf_deposit_added` - Leaf Deposit Added\n* `leaf_settlement_added` - Leaf Settlement Added\n* `fund_settlement_added` - Fund Settlement Added\n* `expense_payment_reverted` - Expense Payment Reverted\n* `fund_carryover` - Fund Carryover"
           }
         ],
         "tags": [
@@ -3729,7 +3730,7 @@
       },
       "patch": {
         "operationId": "public_v1_enterprises_subsidiaries_funds_partial_update",
-        "description": "Update the specified fund status to `open` or update its details. When updating to `open` status from `pending`, the current amount will be reset to the initial amount. Cannot update to `open` status from `pending_approval` or when already `open`, nor from `pending` when the fund's end date already passed (`fund_end_date_passed`). Updating to `settled` registers the settlement of the remaining balance (including overdrawn funds) and marks the fund as `settled`.",
+        "description": "Update the specified fund status or its `internal_id` and `description`. When updating to `open` status from `pending`, the current amount will be reset to the initial amount. Cannot update to `open` status from `pending_approval` or when already `open`, nor from `pending` when the fund's end date already passed (`fund_end_date_passed`). Updating to `settled` registers the settlement of the remaining balance (including overdrawn funds) and marks the fund as `settled`.",
         "summary": "Update Fund",
         "parameters": [
           {
@@ -3777,7 +3778,15 @@
                       "closed",
                       "settled"
                     ],
-                    "description": "The new status of the fund. Set to 'open' (allowed from 'pending' or 'closed'), 'closed' (allowed from 'pending' or 'open') or 'settled' (allowed from 'pending_settlement' or 'open'; requires payment_date and payment_method)."
+                    "description": "The new status of the fund. Set to 'open' (allowed from 'pending' or 'closed'; requires payment_date and admin_user_id), 'closed' (allowed from 'pending' or 'open') or 'settled' (allowed from 'pending_settlement' or 'open'; requires payment_date and payment_method)."
+                  },
+                  "internal_id": {
+                    "type": "string",
+                    "description": "Accounting ID of the fund in the ERP. It is not the fund `id`, which goes in the URL. Can be sent alone or together with a status change."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Description of the fund."
                   },
                   "payment_method": {
                     "type": "string",
@@ -9891,7 +9900,11 @@
                             "properties": {
                               "id": {
                                 "type": "string",
-                                "description": "UUID of the cost center"
+                                "description": "UUID of the cost center. Send either `id` or `internal_id`."
+                              },
+                              "internal_id": {
+                                "type": "string",
+                                "description": "Accounting ID of the cost center in this subsidiary. Send either `id` or `internal_id`."
                               },
                               "is_responsible": {
                                 "type": "boolean",
@@ -10439,7 +10452,11 @@
                             "properties": {
                               "id": {
                                 "type": "string",
-                                "description": "UUID of the cost center"
+                                "description": "UUID of the cost center. Send either `id` or `internal_id`."
+                              },
+                              "internal_id": {
+                                "type": "string",
+                                "description": "Accounting ID of the cost center in this subsidiary. Send either `id` or `internal_id`."
                               },
                               "is_responsible": {
                                 "type": "boolean",
@@ -10832,6 +10849,11 @@
                       }
                     },
                     "description": "Initial members (at least one)."
+                  },
+                  "is_active": {
+                    "type": "boolean",
+                    "description": "Whether the group starts active.",
+                    "default": true
                   }
                 }
               }
@@ -18487,10 +18509,11 @@
           "leaf_deposit_added",
           "leaf_settlement_added",
           "fund_settlement_added",
-          "expense_payment_reverted"
+          "expense_payment_reverted",
+          "fund_carryover"
         ],
         "type": "string",
-        "description": "* `expense_added` - Expense Added\n* `expense_modified` - Expense Modified\n* `expense_deleted` - Expense Deleted\n* `deposit_added` - Deposit Added\n* `expense_rejected` - Expense Rejected\n* `expense_approved` - Expense Approved\n* `leaf_deposit_added` - Leaf Deposit Added\n* `leaf_settlement_added` - Leaf Settlement Added\n* `fund_settlement_added` - Fund Settlement Added\n* `expense_payment_reverted` - Expense Payment Reverted"
+        "description": "* `expense_added` - Expense Added\n* `expense_modified` - Expense Modified\n* `expense_deleted` - Expense Deleted\n* `deposit_added` - Deposit Added\n* `expense_rejected` - Expense Rejected\n* `expense_approved` - Expense Approved\n* `leaf_deposit_added` - Leaf Deposit Added\n* `leaf_settlement_added` - Leaf Settlement Added\n* `fund_settlement_added` - Fund Settlement Added\n* `expense_payment_reverted` - Expense Payment Reverted\n* `fund_carryover` - Fund Carryover"
       },
       "PublicFundStatusEnum": {
         "enum": [

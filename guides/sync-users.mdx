@@ -134,6 +134,8 @@ user_id = response.json()["id"]
 
 El usuario se crea con el rol de empleado. Guarda su `id` junto a tu registro.
 
+Cada centro de costo en `cost_centers` va con su `id` o con su `internal_id`, uno de los dos.
+
 <Warning>
   Si omites `cost_centers` o la envías vacía, el usuario queda asignado a **todos** los centros de costo activos de esa filial. Si omites `allocations`, el usuario se crea inactivo.
 </Warning>
